@@ -13,25 +13,30 @@
     H = canvas.height = window.innerHeight;
   }
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', resize, { passive: true });
 
   const COLORS = ['#38bdf8', '#3b82f6', '#6366f1'];
-  for (let i = 0; i < 70; i++) {
+  // Responsive particle density (20 on mobile, max 34 on desktop for 60-120fps smoothness)
+  const PARTICLE_COUNT = Math.min(34, Math.max(18, Math.floor(window.innerWidth / 40)));
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
     particles.push({
       x:     Math.random() * window.innerWidth,
       y:     Math.random() * window.innerHeight,
-      r:     Math.random() * 1.5 + 0.3,
-      dx:    (Math.random() - 0.5) * 0.3,
-      dy:    (Math.random() - 0.5) * 0.3,
+      r:     Math.random() * 1.3 + 0.4,
+      dx:    (Math.random() - 0.5) * 0.22,
+      dy:    (Math.random() - 0.5) * 0.22,
       color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      alpha: Math.random() * 0.5 + 0.2
+      alpha: Math.random() * 0.45 + 0.25
     });
   }
 
   function draw() {
     if (!isRunning) return;
     ctx.clearRect(0, 0, W, H);
-    particles.forEach(p => {
+
+    // 1. Draw particles
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fillStyle = p.color;
@@ -44,25 +49,29 @@
       if (p.x > W) p.x = 0;
       if (p.y < 0) p.y = H;
       if (p.y > H) p.y = 0;
-    });
+    }
 
-    ctx.globalAlpha = 1;
-    // Connecting lines
+    // 2. High-performance batched line connection (1 single stroke call for entire frame)
+    ctx.beginPath();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 0.5;
+    ctx.globalAlpha = 0.055;
     for (let i = 0; i < particles.length; i++) {
+      const pi = particles[i];
       for (let j = i + 1; j < particles.length; j++) {
-        const d = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
-        if (d < 100) {
-          ctx.beginPath();
-          ctx.strokeStyle = '#38bdf8';
-          ctx.globalAlpha = (1 - d / 100) * 0.06;
-          ctx.lineWidth = 0.5;
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.stroke();
+        const pj = particles[j];
+        const dx = pi.x - pj.x;
+        const dy = pi.y - pj.y;
+        if (Math.abs(dx) > 85 || Math.abs(dy) > 85) continue;
+        if (dx * dx + dy * dy < 7225) {
+          ctx.moveTo(pi.x, pi.y);
+          ctx.lineTo(pj.x, pj.y);
         }
       }
     }
+    ctx.stroke();
     ctx.globalAlpha = 1;
+
     animFrameId = requestAnimationFrame(draw);
   }
 
@@ -93,9 +102,16 @@
 // ===== NAVBAR SCROLL =====
 const navbar = document.querySelector('.navbar');
 if (navbar) {
+  let navTicking = false;
   window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 20);
-  });
+    if (!navTicking) {
+      window.requestAnimationFrame(() => {
+        navbar.classList.toggle('scrolled', window.scrollY > 20);
+        navTicking = false;
+      });
+      navTicking = true;
+    }
+  }, { passive: true });
 }
 
 // ===== HAMBURGER MENU =====
@@ -382,13 +398,20 @@ if (copyEmailBtn) {
     document.body.appendChild(btn);
   }
 
+  let scrollBtnTicking = false;
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 300) {
-      btn.classList.add('visible');
-    } else {
-      btn.classList.remove('visible');
+    if (!scrollBtnTicking) {
+      window.requestAnimationFrame(() => {
+        if (window.scrollY > 300) {
+          btn.classList.add('visible');
+        } else {
+          btn.classList.remove('visible');
+        }
+        scrollBtnTicking = false;
+      });
+      scrollBtnTicking = true;
     }
-  });
+  }, { passive: true });
 
   btn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -634,11 +657,18 @@ if (copyEmailBtn) {
     document.body.prepend(bar);
   }
 
+  let progressTicking = false;
   window.addEventListener('scroll', () => {
-    const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
-    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
-    if (bar) bar.style.width = scrolled + '%';
+    if (!progressTicking) {
+      window.requestAnimationFrame(() => {
+        const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+        if (bar) bar.style.width = scrolled + '%';
+        progressTicking = false;
+      });
+      progressTicking = true;
+    }
   }, { passive: true });
 })();
 

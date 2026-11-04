@@ -26,20 +26,31 @@ html { scroll-behavior: smooth; }
 body {
   font-family: 'Outfit', sans-serif;
   background-color: var(--darker);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  line-height: 1.6;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
   background-image: 
     radial-gradient(ellipse 85% 55% at 50% -20%, rgba(56, 189, 248, 0.16), transparent),
     radial-gradient(ellipse 65% 45% at 95% 55%, rgba(99, 102, 241, 0.08), transparent),
     radial-gradient(ellipse 65% 45% at 5% 85%, rgba(59, 130, 246, 0.08), transparent);
-  background-attachment: fixed;
-  color: var(--text-primary);
-  overflow-x: hidden;
-  line-height: 1.6;
+  transform: translateZ(0);
 }
 
 #particles-canvas {
   position: fixed; top: 0; left: 0;
   width: 100%; height: 100%;
-  z-index: 0; pointer-events: none;
+  z-index: -1; pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 ::-webkit-scrollbar { width: 5px; }
@@ -194,12 +205,15 @@ h2.section-title span {
 /* ===== PROJECTS ===== */
 .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; max-width: 1100px; margin: 0 auto; text-align: left; }
 .project-card {
-  background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius);
-  padding: 28px; transition: all 0.4s ease; position: relative; overflow: hidden;
+  background: rgba(11, 17, 30, 0.85); border: 1px solid var(--glass-border); border-radius: var(--radius);
+  padding: 28px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  position: relative; overflow: hidden;
   display: flex; flex-direction: column; gap: 10px;
+  transform: translateZ(0); will-change: transform;
 }
-.project-card::before { content: ''; position: absolute; inset: 0; background: var(--gradient-soft); opacity: 0; transition: 0.4s; }
-.project-card:hover { border-color: var(--cyan); box-shadow: 0 0 40px rgba(0,240,255,0.18), 0 20px 60px rgba(0,0,0,0.4); transform: translateY(-8px); }
+.project-card::before { content: ''; position: absolute; inset: 0; background: var(--gradient-soft); opacity: 0; transition: opacity 0.25s ease; pointer-events: none; }
+.project-card:hover { border-color: var(--cyan); box-shadow: 0 10px 25px rgba(0,0,0,0.4), 0 0 20px rgba(56,189,248,0.15); transform: translateY(-5px); }
 .project-card:hover::before { opacity: 1; }
 .project-icon { font-size: 2rem; position: relative; z-index: 1; }
 .project-card h3 { font-size: 1.12rem; font-weight: 700; color: var(--text-primary); position: relative; z-index: 1; }
@@ -215,8 +229,13 @@ h2.section-title span {
 .skill-category-title { font-size: 0.9rem; font-weight: 700; color: var(--cyan); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-family: 'Fira Code', monospace; }
 .skill-category-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(0,240,255,0.25), transparent); }
 .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px; }
-.skill-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; padding: 20px 14px; text-align: center; transition: all 0.3s ease; cursor: default; }
-.skill-card:hover { border-color: var(--purple); box-shadow: 0 0 20px rgba(155,102,255,0.2); transform: translateY(-4px); }
+.skill-card {
+  background: rgba(11, 17, 30, 0.85); border: 1px solid var(--glass-border); border-radius: 14px;
+  padding: 20px 14px; text-align: center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  cursor: default; transform: translateZ(0); will-change: transform;
+}
+.skill-card:hover { border-color: var(--purple); box-shadow: 0 6px 20px rgba(155,102,255,0.18); transform: translateY(-4px); }
 .skill-icon { font-size: 2.1rem; margin-bottom: 10px; display: block; }
 .skill-name { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 6px; }
 .skill-level { width: 100%; height: 3px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
@@ -292,10 +311,13 @@ h2.section-title span {
 /* ===== CERTIFICATES ===== */
 .certs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; max-width: 1000px; margin: 0 auto; text-align: left; }
 .cert-card {
-  background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius);
-  padding: 26px; transition: all 0.4s ease; display: flex; flex-direction: column; gap: 9px;
+  background: rgba(11, 17, 30, 0.85); border: 1px solid var(--glass-border); border-radius: var(--radius);
+  padding: 26px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  display: flex; flex-direction: column; gap: 9px;
+  transform: translateZ(0); will-change: transform;
 }
-.cert-card:hover { border-color: var(--purple); box-shadow: 0 0 30px rgba(155,102,255,0.18); transform: translateY(-6px); }
+.cert-card:hover { border-color: var(--purple); box-shadow: 0 8px 24px rgba(155,102,255,0.18); transform: translateY(-5px); }
 .cert-icon { font-size: 1.9rem; }
 .cert-card h3 { font-size: 0.97rem; font-weight: 700; color: var(--text-primary); }
 .cert-issuer { font-size: 0.8rem; color: var(--purple); font-weight: 600; font-family: 'Fira Code', monospace; }
@@ -462,7 +484,7 @@ h2.section-title span {
 }
 
 .skill-card-modern {
-  background: var(--glass);
+  background: rgba(11, 17, 30, 0.85);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   padding: 24px 18px 20px;
@@ -470,10 +492,11 @@ h2.section-title span {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(16px);
+  transform: translateZ(0);
+  will-change: transform;
 }
 .skill-card-modern::before {
   content: '';
@@ -481,12 +504,12 @@ h2.section-title span {
   top: 0; left: 0; right: 0; height: 2px;
   background: linear-gradient(90deg, transparent, var(--cyan), transparent);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
 }
 .skill-card-modern:hover {
-  transform: translateY(-8px);
+  transform: translateY(-6px);
   border-color: rgba(0, 240, 255, 0.5);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(0, 240, 255, 0.2);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 0 18px rgba(0, 240, 255, 0.16);
 }
 .skill-card-modern:hover::before {
   opacity: 1;
@@ -503,13 +526,14 @@ h2.section-title span {
   justify-content: center;
   font-size: 2rem;
   margin-bottom: 12px;
-  transition: all 0.3s ease;
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  transform: translateZ(0);
+  will-change: transform;
 }
 .skill-card-modern:hover .skill-icon-wrapper {
-  transform: scale(1.12) rotate(4deg);
+  transform: scale(1.08) rotate(3deg);
   background: rgba(0, 240, 255, 0.08);
   border-color: rgba(0, 240, 255, 0.3);
-  box-shadow: 0 0 22px rgba(0, 240, 255, 0.25);
 }
 
 .skill-name-modern {
@@ -926,17 +950,18 @@ img, svg, video, canvas {
   text-align: left;
 }
 .highlight-card {
-  background: var(--glass);
+  background: rgba(11, 17, 30, 0.85);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   padding: 24px;
-  transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(14px);
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transform: translateZ(0);
+  will-change: transform;
 }
 .highlight-card::before {
   content: '';
@@ -944,12 +969,12 @@ img, svg, video, canvas {
   top: 0; left: 0; right: 0; height: 2px;
   background: var(--gradient);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
 }
 .highlight-card:hover {
   border-color: rgba(0, 240, 255, 0.5);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(0, 240, 255, 0.15);
-  transform: translateY(-5px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), 0 0 18px rgba(0, 240, 255, 0.14);
+  transform: translateY(-4px);
 }
 .highlight-card:hover::before {
   opacity: 1;
