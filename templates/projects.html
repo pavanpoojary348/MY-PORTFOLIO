@@ -3,7 +3,7 @@
 
 {% block title %}Projects | Pavan Poojary{% endblock %}
 
-{% block meta_description %}Explore featured projects by Pavan Poojary: ChainSentinel (IBM Z Datathon 2026), Machine Learning Spam Classifier, and Flask Web Apps.{% endblock %}
+{% block meta_description %}Explore featured projects by Pavan Poojary: Distributed Task Orchestrator, ChainSentinel (IBM Z Datathon 2026), Machine Learning Spam Classifier, and Flask Web Apps.{% endblock %}
 
 {% block content %}
   <section id="projects" class="projects-section" style="padding-top: 140px;">
@@ -16,12 +16,47 @@
     <!-- Interactive Project Category Filters -->
     <div class="skills-filters fade-up" style="margin-bottom: 36px;">
       <button class="skill-filter-btn active" data-project-filter="all"><i class="fas fa-th-large" aria-hidden="true"></i> All Projects</button>
+      <button class="skill-filter-btn" data-project-filter="distributed"><i class="fas fa-network-wired" aria-hidden="true"></i> Distributed Systems</button>
       <button class="skill-filter-btn" data-project-filter="ai-ml"><i class="fas fa-brain" aria-hidden="true"></i> AI / ML &amp; Agents</button>
       <button class="skill-filter-btn" data-project-filter="web"><i class="fas fa-laptop-code" aria-hidden="true"></i> Web Applications</button>
       <button class="skill-filter-btn" data-project-filter="data"><i class="fas fa-database" aria-hidden="true"></i> Data &amp; ETL</button>
     </div>
 
     <div class="projects-grid">
+
+      <!-- 1. Distributed Task Orchestrator -->
+      <div class="project-card fade-up" data-project-category="distributed web data">
+        <div class="project-preview-bar">
+          <div class="preview-dots"><span></span><span></span><span></span></div>
+          <span class="preview-title">orchestrator.py // async-engine</span>
+          <span class="preview-status"><span class="status-dot"></span> DISTRIBUTED</span>
+        </div>
+        <div class="featured-badge"><i class="fas fa-network-wired" aria-hidden="true"></i> Fault-Tolerant Distributed Architecture</div>
+        <div class="project-tech-badge"><i class="fas fa-server" aria-hidden="true"></i></div>
+        <h3>Distributed Task Orchestrator &amp; Telemetry Command Center</h3>
+        <p>Production-grade, fault-tolerant background task orchestrator in <strong>Python (FastAPI, WebSockets, AsyncIO, PyTest)</strong>. Engineered with <strong>Active-Standby leader election (Zero SPOF)</strong> via heartbeat lease consensus, <strong>autonomous elastic cluster auto-scaling</strong> (surging from 3 to 8 workers), <strong>4-tier priority queuing</strong>, <strong>exponential backoff with jitter</strong>, and bi-directional real-time telemetry streaming to live dual Canvas performance charts.</p>
+        <div class="project-tags">
+          <span class="tag">Python 3.12</span>
+          <span class="tag purple">FastAPI &amp; AsyncIO</span>
+          <span class="tag purple">WebSockets (Zero-Lag)</span>
+          <span class="tag purple">Leader Election &amp; HA</span>
+          <span class="tag">Elastic Auto-Scaling</span>
+          <span class="tag pink">PyTest (34 Tests)</span>
+        </div>
+        <button type="button" class="project-cli-toggle" data-cli-toggle="cli-dto" aria-expanded="false">
+          <i class="fas fa-terminal" aria-hidden="true"></i> <span>Peek CLI Output</span>
+        </button>
+        <div class="project-cli-box" id="cli-dto">
+          <pre><span style="color:#38bdf8;">$ pytest tests/ -v &amp;&amp; uvicorn dashboard.app:app --port 8000</span>
+[LEADER] coordinator-primary active (lease 3.0s renewed) | Hot Standby ready
+[QUEUE] Task #142 (CRITICAL) jumped front of queue -&gt; Dispatched to worker-alpha
+[AUTOSCALE] Queue pressure &gt;= 3 -&gt; Elastic worker surge spawned (4/8 nodes)
+[TESTS] 34 passed in 2.84s (100% unit, integration &amp; chaos coverage)</pre>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/pavanpoojary348/distributed-task-orchestrator" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub Repository</a>
+        </div>
+      </div>
 
       <!-- 1. ChainSentinel (IBM Z Datathon 2026) -->
       <div class="project-card fade-up" data-project-category="ai-ml data">

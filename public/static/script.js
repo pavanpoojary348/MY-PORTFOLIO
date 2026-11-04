@@ -453,6 +453,10 @@ if (copyEmailBtn) {
             <div class="cmd-item-left"><i class="fas fa-magic"></i> <span>Toggle Particles Animation</span></div>
             <span class="cmd-item-hint" id="cmdParticleStatus">Active</span>
           </div>
+          <a href="https://github.com/pavanpoojary348/distributed-task-orchestrator" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="distributed task orchestrator fastapi websockets leader election queue worker python fault tolerance">
+            <div class="cmd-item-left"><i class="fas fa-network-wired"></i> <span>Distributed Task Orchestrator</span></div>
+            <span class="cmd-item-hint">GitHub Repo &rarr;</span>
+          </a>
           <a href="https://chainsentinel-app-eta.vercel.app" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="chainsentinel ibm telum linuxone datathon live demo">
             <div class="cmd-item-left"><i class="fas fa-shield-alt"></i> <span>ChainSentinel (IBM Z AI Demo)</span></div>
             <span class="cmd-item-hint">Live Demo &rarr;</span>
