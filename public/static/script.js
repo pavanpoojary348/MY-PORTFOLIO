@@ -453,7 +453,11 @@ if (copyEmailBtn) {
             <div class="cmd-item-left"><i class="fas fa-magic"></i> <span>Toggle Particles Animation</span></div>
             <span class="cmd-item-hint" id="cmdParticleStatus">Active</span>
           </div>
-          <a href="https://github.com/pavanpoojary348/distributed-task-orchestrator" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="distributed task orchestrator fastapi websockets leader election queue worker python fault tolerance">
+          <a href="https://distributed-task-orchestrator-five.vercel.app/" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="distributed task orchestrator live demo app vercel telemetry command center">
+            <div class="cmd-item-left"><i class="fas fa-network-wired"></i> <span>Distributed Task Orchestrator (Live App)</span></div>
+            <span class="cmd-item-hint">Live Demo &rarr;</span>
+          </a>
+          <a href="https://github.com/pavanpoojary348/distributed-task-orchestrator" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="distributed task orchestrator fastapi websockets leader election queue worker python fault tolerance repo">
             <div class="cmd-item-left"><i class="fas fa-network-wired"></i> <span>Distributed Task Orchestrator</span></div>
             <span class="cmd-item-hint">GitHub Repo &rarr;</span>
           </a>
