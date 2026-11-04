@@ -75,8 +75,14 @@
       </form>
     </div>
 
-    {% if success_message %}
-      <p class="success-msg" style="margin-top:20px; color:var(--cyan); text-align:center;">{{ success_message }}</p>
+    {% if error_message %}
+      <p class="error-msg" style="margin-top:20px; color:#f87171; text-align:center; font-family:'Fira Code',monospace; font-size:0.95rem;">
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{ error_message }}
+      </p>
+    {% elif success_message %}
+      <p class="success-msg" style="margin-top:20px; color:var(--cyan); text-align:center; font-family:'Fira Code',monospace; font-size:0.95rem;">
+        <i class="fas fa-check-circle" aria-hidden="true"></i> {{ success_message }}
+      </p>
     {% endif %}
   </section>
 

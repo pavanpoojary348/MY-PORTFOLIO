@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 
-{% block title %}500: Server Error | Pavan Poojary{% endblock %}
+{% block title %}{{ error_title|default("500: Server Error | Pavan Poojary") }}{% endblock %}
 
 {% block meta_description %}500 - Internal Server Error | Pavan Poojary Portfolio{% endblock %}
 
 {% block content %}
   <section style="min-height: 85vh; display: flex; align-items: center; justify-content: center; padding-top: 140px;">
     <div class="hero-content fade-up" style="max-width: 650px;">
-      <span class="section-tag">// internal_error.py</span>
+      <span class="section-tag">// error_handler.py</span>
       <h1 style="font-size: clamp(3.5rem, 8vw, 6rem); margin-bottom: 10px;">
-        <span class="name-gradient">500</span>
+        <span class="name-gradient">{{ error_code|default("500") }}</span>
       </h1>
       <p style="font-family: 'Fira Code', monospace; color: var(--cyan); font-size: 1.1rem; margin-bottom: 16px;">
-        &gt; InternalServerError: An unexpected condition was encountered.
+        {{ error_subtitle|default("> InternalServerError: An unexpected condition was encountered.") }}
       </p>
       <p style="color: var(--text-muted); margin-bottom: 30px; line-height: 1.7;">
-        The system shielded itself from an unhandled exception. No sensitive data was exposed. Please return to the homepage or try again in a moment.
+        {{ error_desc|default("The system shielded itself from an unhandled exception. No sensitive data was exposed. Please return to the homepage or try again in a moment.") }}
       </p>
       <div class="hero-buttons">
         <a href="{{ url_for('home') }}" class="btn btn-primary"><i class="fas fa-home" aria-hidden="true"></i> Return to Base</a>

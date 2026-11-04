@@ -106,6 +106,13 @@ if (hamburger && navLinks) {
     hamburger.classList.toggle('open');
     navLinks.classList.toggle('open');
   });
+  hamburger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      hamburger.classList.toggle('open');
+      navLinks.classList.toggle('open');
+    }
+  });
   navLinks.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => {
       hamburger.classList.remove('open');
@@ -145,15 +152,84 @@ if (fadeEls.length > 0) {
   }, 1200);
 }
 
-// ===== TYPED.JS INIT =====
-if (document.getElementById('typed') && typeof Typed !== 'undefined') {
-  new Typed('#typed', {
-    strings: ['Web Developer', 'Python Enthusiast', 'ML Explorer', 'UI/UX Lover', 'Open Source Fan'],
-    typeSpeed: 60,
-    backSpeed: 35,
-    backDelay: 1800,
-    loop: true
-  });
+// ===== CLIPBOARD HELPER (WITH ROBUST CROSS-BROWSER FALLBACK) =====
+async function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      // Fall through to fallback
+    }
+  }
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+  textArea.style.position = 'fixed';
+  textArea.style.left = '-999999px';
+  textArea.style.top = '-999999px';
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  let successful = false;
+  try {
+    successful = document.execCommand('copy');
+  } catch (e) {
+    console.error('Fallback clipboard copy failed:', e);
+  }
+  textArea.remove();
+  return successful;
+}
+
+// ===== TYPED.JS INIT (WITH DEFENSIVE CDN & VANILLA FALLBACK) =====
+function initTyped() {
+  const typedEl = document.getElementById('typed');
+  if (!typedEl) return;
+  const strings = ['Web Developer', 'Python Enthusiast', 'ML Explorer', 'UI/UX Lover', 'Open Source Fan'];
+
+  if (typeof Typed !== 'undefined') {
+    try {
+      new Typed('#typed', {
+        strings: strings,
+        typeSpeed: 60,
+        backSpeed: 35,
+        backDelay: 1800,
+        loop: true
+      });
+      return;
+    } catch (e) {
+      console.warn('Typed.js initialization failed, falling back to vanilla animation:', e);
+    }
+  }
+
+  // Pure vanilla JavaScript typing animation fallback
+  let strIdx = 0, charIdx = 0, isDeleting = false;
+  function typeFallback() {
+    const current = strings[strIdx];
+    if (isDeleting) {
+      typedEl.textContent = current.substring(0, charIdx - 1);
+      charIdx--;
+    } else {
+      typedEl.textContent = current.substring(0, charIdx + 1);
+      charIdx++;
+    }
+    let delay = isDeleting ? 40 : 80;
+    if (!isDeleting && charIdx === current.length) {
+      delay = 1800;
+      isDeleting = true;
+    } else if (isDeleting && charIdx === 0) {
+      isDeleting = false;
+      strIdx = (strIdx + 1) % strings.length;
+      delay = 400;
+    }
+    setTimeout(typeFallback, delay);
+  }
+  typeFallback();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initTyped);
+} else {
+  initTyped();
 }
 
 // ===== CONTACT FORM & CHARACTER COUNTER =====
@@ -221,27 +297,42 @@ if (form) {
         }
       }
 
+      let backendMsg = '';
       if (!sent) {
-        const res = await fetch('/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams(data).toString()
-        });
-        sent = res.ok;
+        try {
+          const res = await fetch('/contact', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new URLSearchParams(data).toString()
+          });
+          const resData = await res.json().catch(() => null);
+          if (res.ok) {
+            sent = true;
+            backendMsg = (resData && resData.message) ? resData.message : 'Message sent successfully! Pavan will get back to you soon.';
+          } else {
+            backendMsg = (resData && resData.message) ? resData.message : 'Message not sent. Please try again.';
+          }
+        } catch (fetchErr) {
+          console.warn('Backend fetch error:', fetchErr);
+        }
       }
 
       if (sent) {
-        popupMessage.textContent = '✅ Message sent! Pavan will get back to you soon.';
+        popupMessage.textContent = '✅ ' + (backendMsg || 'Message sent! Pavan will get back to you soon.');
         if (submitBtn) submitBtn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
         form.reset();
         if (charCounter) charCounter.textContent = '0';
         if (charWrap) charWrap.classList.remove('limit-near');
       } else {
-        popupMessage.textContent = '❌ Message not sent. Please try again.';
+        popupMessage.textContent = '❌ ' + (backendMsg || 'Message not sent. Please try again.');
         if (submitBtn) submitBtn.innerHTML = originalBtnHtml;
       }
       popup.classList.add('show');
-      setTimeout(() => popup.classList.remove('show'), 4000);
+      setTimeout(() => popup && popup.classList.remove('show'), 4000);
     } catch (err) {
       popupMessage.textContent = '❌ Something went wrong!';
       popup.classList.add('show');
@@ -262,8 +353,8 @@ if (form) {
 const copyEmailBtn = document.getElementById('copyEmailBtn');
 if (copyEmailBtn) {
   copyEmailBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText('poojaryp379@gmail.com');
+    const success = await copyToClipboard('poojaryp379@gmail.com');
+    if (success) {
       const text = document.getElementById('copyEmailText');
       const icon = copyEmailBtn.querySelector('i');
       copyEmailBtn.classList.add('copied');
@@ -274,8 +365,6 @@ if (copyEmailBtn) {
         if (text) text.textContent = 'Copy';
         if (icon) icon.className = 'far fa-copy';
       }, 2000);
-    } catch (err) {
-      console.error('Failed to copy email:', err);
     }
   });
 }
@@ -386,6 +475,22 @@ if (copyEmailBtn) {
   const input = document.getElementById('cmdInput');
   const results = document.getElementById('cmdResults');
   const items = Array.from(results.querySelectorAll('.cmd-item'));
+  let activeIndex = -1;
+
+  function getVisibleItems() {
+    return items.filter(item => item.style.display !== 'none');
+  }
+
+  function updateActiveHighlight(visible) {
+    visible.forEach((item, idx) => {
+      if (idx === activeIndex) {
+        item.classList.add('selected');
+        item.scrollIntoView({ block: 'nearest' });
+      } else {
+        item.classList.remove('selected');
+      }
+    });
+  }
 
   function openPalette() {
     overlay.classList.add('open');
@@ -396,6 +501,8 @@ if (copyEmailBtn) {
 
   function closePalette() {
     overlay.classList.remove('open');
+    activeIndex = -1;
+    items.forEach(item => item.classList.remove('selected'));
   }
 
   function filterItems(query) {
@@ -408,6 +515,9 @@ if (copyEmailBtn) {
         item.style.display = 'none';
       }
     });
+    const visible = getVisibleItems();
+    activeIndex = visible.length > 0 ? 0 : -1;
+    updateActiveHighlight(visible);
   }
 
   document.addEventListener('keydown', (e) => {
@@ -423,6 +533,36 @@ if (copyEmailBtn) {
     }
   });
 
+  input.addEventListener('keydown', (e) => {
+    const visible = getVisibleItems();
+    if (visible.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIndex = (activeIndex + 1) % visible.length;
+      updateActiveHighlight(visible);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIndex = (activeIndex - 1 + visible.length) % visible.length;
+      updateActiveHighlight(visible);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = (activeIndex >= 0 && activeIndex < visible.length) ? visible[activeIndex] : visible[0];
+      if (target) {
+        if (target.tagName.toLowerCase() === 'a') {
+          if (target.getAttribute('target') === '_blank') {
+            window.open(target.href, '_blank', 'noopener,noreferrer');
+          } else {
+            window.location.href = target.href;
+          }
+        } else {
+          target.click();
+        }
+        closePalette();
+      }
+    }
+  });
+
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) closePalette();
   });
@@ -431,17 +571,25 @@ if (copyEmailBtn) {
     filterItems(e.target.value);
   });
 
+  items.forEach(item => {
+    item.addEventListener('click', () => {
+      closePalette();
+    });
+  });
+
   const cmdCopy = document.getElementById('cmdCopyEmail');
   if (cmdCopy) {
     cmdCopy.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText('poojaryp379@gmail.com');
+        const success = await copyToClipboard('poojaryp379@gmail.com');
         const hint = document.getElementById('cmdCopyHint');
-        if (hint) hint.textContent = 'Copied to clipboard!';
-        setTimeout(() => {
-          if (hint) hint.textContent = 'poojaryp379@gmail.com';
-          closePalette();
-        }, 1200);
+        if (success && hint) {
+          hint.textContent = 'Copied to clipboard!';
+          setTimeout(() => {
+            hint.textContent = 'poojaryp379@gmail.com';
+            closePalette();
+          }, 1200);
+        }
       } catch (err) {
         console.error(err);
       }
