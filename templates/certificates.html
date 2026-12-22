@@ -13,6 +13,37 @@
       <div class="section-line"></div>
     </div>
 
+    <!-- Featured University Honor Spotlight -->
+    <article class="achievement-spotlight fade-up" aria-label="NitteDU Achievers' Round Table Recognition">
+      <div class="achievement-spotlight-info">
+        <span class="featured-badge"><i class="fas fa-trophy" aria-hidden="true"></i> University Honor &bull; Edition 10</span>
+        <h2>NitteDU Achievers&rsquo; Round Table &mdash; Edition 10</h2>
+        <p class="cert-issuer">// Nitte (Deemed to be University) &bull; NMAMIT &bull; Dec 18, 2026</p>
+        <p class="achievement-desc">
+          Honored with a Trophy and Official Certificate of Appreciation at the <strong>NitteDU Achievers&rsquo; Round Table (Edition 10)</strong>, in recognition of achievements that have brought laurels to Nitte (Deemed to be University).
+        </p>
+        <div class="achievement-actions">
+          <button type="button" class="cert-verify-link achievement-trigger" data-ach-index="0">
+            <i class="fas fa-trophy" aria-hidden="true"></i> View Trophy &rarr;
+          </button>
+          <button type="button" class="cert-verify-link achievement-trigger" data-ach-index="1">
+            <i class="fas fa-certificate" aria-hidden="true"></i> View Certificate &rarr;
+          </button>
+        </div>
+      </div>
+
+      <div class="achievement-gallery">
+        <button type="button" class="achievement-thumb achievement-trigger" data-ach-index="0" aria-label="Preview Achievers' Round Table Trophy">
+          <img src="{{ url_for('static', filename='achievements/nitte_achievers_trophy.jpg') }}" alt="Achievers' Round Table December 2026 Trophy awarded to Pavan L Poojary" loading="lazy" />
+          <span class="achievement-thumb-caption"><i class="fas fa-search-plus" aria-hidden="true"></i> Trophy</span>
+        </button>
+        <button type="button" class="achievement-thumb achievement-trigger" data-ach-index="1" aria-label="Preview Nitte University Certificate of Appreciation">
+          <img src="{{ url_for('static', filename='achievements/nitte_achievers_certificate.jpg') }}" alt="Nitte University Certificate of Appreciation awarded to Pavan L Poojary on 18th December 2026" loading="lazy" />
+          <span class="achievement-thumb-caption"><i class="fas fa-search-plus" aria-hidden="true"></i> Certificate</span>
+        </button>
+      </div>
+    </article>
+
     <div class="certs-grid">
 
       <!-- 1. IBM Z Datathon 2026 -->
@@ -110,6 +141,27 @@
       </div>
       <div class="resume-modal-body">
         <iframe src="{{ url_for('static', filename='Pavan_Poojary_Resume.pdf') }}" title="Pavan Poojary Resume" width="100%" height="100%"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievement Lightbox Modal -->
+  <div id="achievementModal" class="resume-modal-overlay" role="dialog" aria-modal="true" aria-label="Achievement Photo Preview">
+    <div class="achievement-modal-content">
+      <div class="resume-modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <i class="fas fa-trophy" style="color: var(--cyan); font-size: 1.1rem;" aria-hidden="true"></i>
+          <span id="achievementModalTitle" style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">NitteDU Achievers&rsquo; Round Table &mdash; Edition 10</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button type="button" class="btn btn-outline btn-sm achievement-switch-btn" id="achSwitchTrophy" data-ach-index="0">Trophy</button>
+          <button type="button" class="btn btn-outline btn-sm achievement-switch-btn" id="achSwitchCert" data-ach-index="1">Certificate</button>
+          <button type="button" class="resume-modal-close" id="closeAchievementModalBtn" aria-label="Close Achievement Preview">&times;</button>
+        </div>
+      </div>
+      <div class="achievement-modal-body">
+        <img id="achievementModalImg" src="{{ url_for('static', filename='achievements/nitte_achievers_trophy.jpg') }}" alt="Achievement preview" />
+        <p id="achievementModalCaption" class="achievement-modal-caption"></p>
       </div>
     </div>
   </div>

@@ -715,3 +715,88 @@ if (copyEmailBtn) {
   });
 })();
 
+// ===== ACHIEVEMENT GALLERY LIGHTBOX MODAL =====
+(function initAchievementModal() {
+  const modal = document.getElementById('achievementModal');
+  if (!modal) return;
+
+  const imgEl = document.getElementById('achievementModalImg');
+  const titleEl = document.getElementById('achievementModalTitle');
+  const captionEl = document.getElementById('achievementModalCaption');
+  const closeBtn = document.getElementById('closeAchievementModalBtn');
+  const switchBtns = modal.querySelectorAll('.achievement-switch-btn');
+  const triggers = document.querySelectorAll('.achievement-trigger');
+
+  const items = [
+    {
+      src: '/static/achievements/nitte_achievers_trophy.jpg',
+      alt: "Achievers' Round Table December 2026 Trophy awarded to Pavan L Poojary",
+      title: "Achievers' Round Table — Trophy (Dec 2026)",
+      caption: "Achievers' Round Table ('Where excellence finds its voice') trophy awarded to Mr. Pavan L Poojary, NMAM Institute of Technology, December 2026."
+    },
+    {
+      src: '/static/achievements/nitte_achievers_certificate.jpg',
+      alt: 'Nitte University Certificate of Appreciation awarded to Pavan L Poojary on 18th December 2026',
+      title: 'Nitte (Deemed to be University) — Certificate of Appreciation',
+      caption: "Certificate of Appreciation awarded to Mr. Pavan L Poojary (NMAMIT) for participating in the NitteDU Achievers' Round Table - Edition 10 held on 18th December 2026."
+    }
+  ];
+
+  const showItem = (index) => {
+    const item = items[index] || items[0];
+    if (imgEl) {
+      imgEl.src = item.src;
+      imgEl.alt = item.alt;
+    }
+    if (titleEl) titleEl.textContent = item.title;
+    if (captionEl) captionEl.textContent = item.caption;
+    switchBtns.forEach(btn => {
+      const btnIdx = Number(btn.getAttribute('data-ach-index'));
+      btn.classList.toggle('active-tab', btnIdx === index);
+    });
+  };
+
+  const openModal = (index) => {
+    showItem(index);
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  triggers.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const idx = Number(btn.getAttribute('data-ach-index') || 0);
+      openModal(idx);
+    });
+  });
+
+  switchBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-ach-index') || 0);
+      showItem(idx);
+    });
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeModal();
+    });
+  }
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) {
+      closeModal();
+    }
+  });
+})();
+
