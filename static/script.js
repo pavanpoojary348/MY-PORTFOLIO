@@ -715,17 +715,20 @@ if (copyEmailBtn) {
   });
 })();
 
-// ===== ACHIEVEMENT GALLERY LIGHTBOX MODAL =====
+// ===== ACHIEVEMENT & CERTIFICATE LIGHTBOX MODAL =====
 (function initAchievementModal() {
   const modal = document.getElementById('achievementModal');
   if (!modal) return;
 
   const imgEl = document.getElementById('achievementModalImg');
+  const pdfEl = document.getElementById('achievementModalPdf');
+  const openFileBtn = document.getElementById('achievementModalOpenBtn');
   const titleEl = document.getElementById('achievementModalTitle');
   const captionEl = document.getElementById('achievementModalCaption');
   const closeBtn = document.getElementById('closeAchievementModalBtn');
   const switchBtns = modal.querySelectorAll('.achievement-switch-btn');
   const triggers = document.querySelectorAll('.achievement-trigger');
+  const certTriggers = document.querySelectorAll('.cert-preview-trigger');
 
   const items = [
     {
@@ -742,22 +745,51 @@ if (copyEmailBtn) {
     }
   ];
 
+  const renderMedia = ({ src, alt = '', title, caption, type = 'image', showSwitchers = false }) => {
+    if (titleEl) titleEl.textContent = title || 'Certificate Preview';
+    if (captionEl) captionEl.textContent = caption || '';
+
+    switchBtns.forEach(btn => {
+      btn.style.display = showSwitchers ? '' : 'none';
+    });
+
+    if (type === 'pdf') {
+      if (imgEl) imgEl.style.display = 'none';
+      if (pdfEl) {
+        pdfEl.src = src;
+        pdfEl.style.display = 'block';
+      }
+      if (openFileBtn) {
+        openFileBtn.href = src;
+        openFileBtn.style.display = 'inline-flex';
+      }
+    } else {
+      if (pdfEl) {
+        pdfEl.style.display = 'none';
+        pdfEl.src = 'about:blank';
+      }
+      if (imgEl) {
+        imgEl.src = src;
+        imgEl.alt = alt || title || 'Certificate preview';
+        imgEl.style.display = 'block';
+      }
+      if (openFileBtn) {
+        openFileBtn.href = src;
+        openFileBtn.style.display = showSwitchers ? 'none' : 'inline-flex';
+      }
+    }
+  };
+
   const showItem = (index) => {
     const item = items[index] || items[0];
-    if (imgEl) {
-      imgEl.src = item.src;
-      imgEl.alt = item.alt;
-    }
-    if (titleEl) titleEl.textContent = item.title;
-    if (captionEl) captionEl.textContent = item.caption;
+    renderMedia({ ...item, type: 'image', showSwitchers: true });
     switchBtns.forEach(btn => {
       const btnIdx = Number(btn.getAttribute('data-ach-index'));
       btn.classList.toggle('active-tab', btnIdx === index);
     });
   };
 
-  const openModal = (index) => {
-    showItem(index);
+  const openModal = () => {
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
   };
@@ -765,13 +797,29 @@ if (copyEmailBtn) {
   const closeModal = () => {
     modal.classList.remove('open');
     document.body.style.overflow = '';
+    if (pdfEl) pdfEl.src = 'about:blank';
   };
 
   triggers.forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       const idx = Number(btn.getAttribute('data-ach-index') || 0);
-      openModal(idx);
+      showItem(idx);
+      openModal();
+    });
+  });
+
+  certTriggers.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      renderMedia({
+        src: btn.getAttribute('data-cert-src'),
+        type: btn.getAttribute('data-cert-type') || 'image',
+        title: btn.getAttribute('data-cert-title'),
+        caption: btn.getAttribute('data-cert-caption'),
+        showSwitchers: false
+      });
+      openModal();
     });
   });
 
