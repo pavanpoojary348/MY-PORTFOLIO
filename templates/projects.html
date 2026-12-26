@@ -263,7 +263,7 @@ HTTP/2 200 OK
             cluster-production-01 // Telemetry Command Center
           </span>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <a href="https://distributed-task-orchestrator-five.vercel.app/" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
             <i class="fas fa-external-link-alt"></i> Open Full App
           </a>
@@ -368,7 +368,8 @@ HTTP/2 200 OK
             const categories = card.getAttribute('data-project-category') || '';
             if (filter === 'all' || categories.includes(filter)) {
               card.style.display = 'flex';
-              card.style.animation = 'fadeInCard 0.4s ease forwards';
+              card.style.animation = 'fadeInCard 0.35s ease';
+              setTimeout(() => { card.style.animation = ''; }, 360);
             } else {
               card.style.display = 'none';
             }

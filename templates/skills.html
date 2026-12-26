@@ -358,7 +358,8 @@
             const cat = card.getAttribute('data-category');
             if (filter === 'all' || cat === filter) {
               card.style.display = 'flex';
-              card.style.animation = 'fadeInCard 0.4s ease forwards';
+              card.style.animation = 'fadeInCard 0.35s ease';
+              setTimeout(() => { card.style.animation = ''; }, 360);
             } else {
               card.style.display = 'none';
             }

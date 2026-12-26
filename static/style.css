@@ -63,12 +63,21 @@ body::before {
   height: var(--nav-h);
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 5%;
-  background: rgba(6, 9, 17, 0.72);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--glass-border);
-  z-index: 1000; transition: all 0.4s ease;
+  z-index: 1000;
 }
-.navbar.scrolled {
+/* Render frosted glass on ::before so .navbar never becomes a containing block for fixed mobile drawer */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(6, 9, 17, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.navbar.scrolled::before {
   background: rgba(6, 9, 17, 0.96);
   box-shadow: 0 4px 30px rgba(56, 189, 248, 0.08);
 }
@@ -108,8 +117,8 @@ section { position: relative; z-index: 1; padding: 100px 5%; text-align: center;
   background: rgba(0,240,255,0.08); border: 1px solid rgba(0,240,255,0.22);
   padding: 4px 14px; border-radius: 99px; margin-bottom: 14px; letter-spacing: 1px;
 }
-h2.section-title { font-size: 2.4rem; font-weight: 800; color: var(--text-primary); margin-bottom: 10px; }
-h2.section-title span {
+.section-title { font-size: 2.4rem; font-weight: 800; color: var(--text-primary); margin-bottom: 10px; line-height: 1.2; }
+.section-title span {
   background: var(--gradient);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
@@ -179,7 +188,7 @@ h2.section-title span {
   font-family: 'Fira Code', monospace; font-size: 0.72rem; padding: 4px 10px; border-radius: 6px;
   background: rgba(155,102,255,0.1); color: var(--purple); border: 1px solid rgba(155,102,255,0.22);
 }
-.about-info { display: flex; flex-direction: column; gap: 18px; justify-content: center; }
+.about-info { display: flex; flex-direction: column; gap: 18px; justify-content: center; min-width: 0; }
 .about-info p { color: var(--text-muted); line-height: 1.8; font-size: 0.97rem; margin: 0; max-width: 100%; }
 .highlight { color: var(--pink); font-weight: 600; }
 .highlight-cyan { color: var(--cyan); font-weight: 600; }
@@ -194,7 +203,7 @@ h2.section-title span {
 .timeline { position: relative; padding-left: 22px; border-left: 2px solid rgba(0,240,255,0.18); display: flex; flex-direction: column; gap: 18px; }
 .timeline-item { position: relative; }
 .timeline-item::before {
-  content: ''; position: absolute; left: -27px; top: 6px;
+  content: ''; position: absolute; left: -28.5px; top: 6px;
   width: 11px; height: 11px; border-radius: 50%;
   background: var(--gradient); box-shadow: 0 0 10px var(--cyan);
 }
@@ -208,7 +217,7 @@ h2.section-title span {
   background: rgba(11, 17, 30, 0.85); border: 1px solid var(--glass-border); border-radius: var(--radius);
   padding: 28px;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; min-width: 0;
   display: flex; flex-direction: column; gap: 10px;
   transform: translateZ(0); will-change: transform;
 }
@@ -244,6 +253,7 @@ h2.section-title span {
 
 /* ===== CONTACT ===== */
 .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; max-width: 900px; margin: 0 auto; text-align: left; }
+.contact-info, .contact-form { min-width: 0; }
 .contact-info h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; color: var(--text-primary); }
 .contact-info p { color: var(--text-muted); margin: 0 0 22px; line-height: 1.75; max-width: 100%; }
 .contact-detail {
@@ -301,8 +311,9 @@ h2.section-title span {
 .popup {
   position: fixed; top: 50%; left: 50%;
   transform: translate(-50%, -50%) scale(0.85);
+  width: min(90vw, 420px);
   background: rgba(5,5,10,0.95); border: 1px solid var(--cyan); border-radius: 18px;
-  padding: 24px 36px; color: var(--cyan); font-weight: 600; font-size: 1rem;
+  padding: 20px 24px; color: var(--cyan); font-weight: 600; font-size: 1rem;
   text-align: center; box-shadow: 0 0 40px rgba(0,240,255,0.35);
   opacity: 0; pointer-events: none; transition: all 0.4s ease; z-index: 9999; backdrop-filter: blur(20px);
 }
@@ -312,7 +323,7 @@ h2.section-title span {
 .certs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; max-width: 1000px; margin: 0 auto; text-align: left; }
 .cert-card {
   background: rgba(11, 17, 30, 0.85); border: 1px solid var(--glass-border); border-radius: var(--radius);
-  padding: 26px;
+  padding: 26px; min-width: 0;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
   display: flex; flex-direction: column; gap: 9px;
   transform: translateZ(0); will-change: transform;
@@ -357,21 +368,6 @@ h2.section-title span {
 @media (max-width: 900px) {
   .about-grid { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 768px) {
-  .nav-links {
-    position: fixed; top: var(--nav-h); left: 0; right: 0;
-    background: rgba(5,5,10,0.97); backdrop-filter: blur(20px);
-    flex-direction: column; padding: 16px 0; gap: 0;
-    transform: translateY(-110%); transition: transform 0.4s ease;
-    border-bottom: 1px solid var(--glass-border);
-  }
-  .nav-links.open { transform: translateY(0); }
-  .nav-links li a { font-size: 1rem; padding: 13px 30px; border-radius: 0; width: 100%; display: block; }
-  .hamburger { display: flex; }
-  h2.section-title { font-size: 1.85rem; }
-  .hero h1 { font-size: 2.2rem; }
-  .about-img-wrap { flex-direction: column; }
 }
 
 /* Featured Project Badge */
@@ -560,6 +556,8 @@ h2.section-title span {
 .skill-progress-info {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
   font-size: 0.72rem;
   color: var(--text-muted);
   font-family: 'Fira Code', monospace;
@@ -589,17 +587,24 @@ h2.section-title span {
    MOBILE & SMARTPHONE OPTIMIZATIONS
    ===================================================== */
 
-/* Prevent horizontal overflow globally */
-html, body {
-  overflow-x: hidden !important;
-  width: 100%;
+/* Prevent horizontal overflow globally without breaking fixed/sticky elements */
+html {
+  max-width: 100%;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
+}
+body {
+  width: 100%;
+  overflow-x: clip;
   -webkit-overflow-scrolling: touch;
 }
 
-img, svg, video, canvas {
+img, video {
   max-width: 100%;
   height: auto;
+}
+svg {
+  max-width: 100%;
 }
 
 /* Ensure hamburger has 44px touch target on mobile */
@@ -650,20 +655,27 @@ img, svg, video, canvas {
     right: 0;
     width: 100%;
     height: calc(100vh - var(--nav-h));
+    height: calc(100dvh - var(--nav-h));
     background: rgba(5, 5, 12, 0.98);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     flex-direction: column;
-    padding: 20px 0;
+    padding: 16px 0 32px;
     gap: 0;
-    transform: translateY(-115%);
-    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(-16px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, visibility 0.25s ease;
     border-bottom: 1px solid var(--glass-border);
     overflow-y: auto;
     z-index: 999;
   }
   .nav-links.open {
     transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
   .nav-links li {
     width: 100%;
@@ -688,12 +700,17 @@ img, svg, video, canvas {
   .projects-section,
   .skills-section,
   .contact-section {
-    padding: 96px 16px 60px !important;
+    padding: 96px 16px 56px !important;
+  }
+  .highlights-section,
+  .github-section,
+  .resume-section {
+    padding: 24px 16px 52px !important;
   }
   .section-header {
     margin-bottom: 26px;
   }
-  h2.section-title {
+  .section-title {
     font-size: 1.8rem;
     line-height: 1.25;
   }
@@ -833,7 +850,10 @@ img, svg, video, canvas {
     padding-left: 18px;
   }
   .timeline-item {
-    margin-bottom: 22px;
+    margin-bottom: 18px;
+  }
+  .timeline-item::before {
+    left: -24.5px;
   }
 
   /* Certificates Section on Mobile */
@@ -863,11 +883,55 @@ img, svg, video, canvas {
   }
   .contact-detail {
     padding: 10px 14px;
-    word-break: break-word;
+    gap: 10px;
+  }
+  .contact-detail i,
+  .contact-detail svg,
+  .contact-detail .btn-copy {
+    flex-shrink: 0;
   }
   .contact-detail a, .contact-detail span {
     font-size: 0.86rem;
-    word-break: break-all;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  .contact-form {
+    padding: 22px 16px;
+  }
+  .github-card {
+    padding: 24px 16px;
+  }
+  .github-header-info {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+  .github-header-text h3,
+  .github-header-text p {
+    text-align: center;
+  }
+  .github-stat-box {
+    min-width: 120px;
+    padding: 12px 10px;
+  }
+  .resume-modal-overlay {
+    padding: 10px;
+  }
+  .resume-modal-content,
+  .achievement-modal-content {
+    width: 100% !important;
+    max-height: 92dvh;
+  }
+  .resume-modal-header {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .scroll-top-btn {
+    right: 16px;
+    bottom: 16px;
+    width: 42px;
+    height: 42px;
   }
   
   /* Prevent iOS automatic zoom by enforcing font-size >= 16px */
@@ -907,7 +971,7 @@ img, svg, video, canvas {
   .hero-subtitle {
     font-size: 0.95rem;
   }
-  h2.section-title {
+  .section-title {
     font-size: 1.55rem;
   }
   .modern-skills-grid {
@@ -935,6 +999,15 @@ img, svg, video, canvas {
   .resume-card h3 {
     font-size: 1.15rem;
   }
+  .achievement-spotlight {
+    padding: 18px 14px;
+  }
+  .achievement-spotlight-info h2 {
+    font-size: 1.15rem;
+  }
+  .achievement-gallery {
+    gap: 10px;
+  }
 }
 
 /* ===== AT A GLANCE HIGHLIGHTS (HOME) ===== */
@@ -954,6 +1027,7 @@ img, svg, video, canvas {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   padding: 24px;
+  min-width: 0;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
   position: relative;
   overflow: hidden;
@@ -1285,6 +1359,8 @@ img, svg, video, canvas {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
   background: rgba(0, 0, 0, 0.55);
   border: 1px solid rgba(0, 240, 255, 0.16);
   border-radius: 8px;
@@ -1296,6 +1372,7 @@ img, svg, video, canvas {
 .preview-dots {
   display: flex;
   gap: 5px;
+  flex-shrink: 0;
 }
 .preview-dots span {
   width: 7px;
@@ -1310,6 +1387,7 @@ img, svg, video, canvas {
   color: var(--cyan);
   font-weight: 500;
   letter-spacing: 0.3px;
+  overflow-wrap: anywhere;
 }
 .preview-status {
   display: flex;
@@ -1551,6 +1629,7 @@ img, svg, video, canvas {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 .achievement-spotlight-info h2 {
   font-size: 1.35rem;
