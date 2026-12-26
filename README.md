@@ -17,7 +17,7 @@
 
 ## 👨‍💻 About Me
 
-Hi! I'm **Pavan Poojary**, an **Information Science & Engineering (B.Tech)** student at **NMAM Institute of Technology (NMAMIT)** (Expected 2028).
+Hi! I'm **Pavan Poojary**, a **third-year Information Science & Engineering (B.Tech)** student at **NMAM Institute of Technology (NMAMIT)** (`2024–2028`), and an active member of the **Finite Loop Club**.
 
 I specialize in building full-stack web applications, machine learning tools, and algorithmic problem-solving in Python and C++. Passionate about clean code, high performance, and interactive user experiences.
 
