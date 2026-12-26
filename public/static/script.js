@@ -523,9 +523,21 @@ if (copyEmailBtn) {
             <div class="cmd-item-left"><i class="fas fa-network-wired"></i> <span>Distributed Task Orchestrator (Live App)</span></div>
             <span class="cmd-item-hint">Live Demo &rarr;</span>
           </a>
-          <a href="https://github.com/pavanpoojary348/distributed-task-orchestrator" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="distributed task orchestrator fastapi websockets leader election queue worker python fault tolerance repo">
-            <div class="cmd-item-left"><i class="fas fa-network-wired"></i> <span>Distributed Task Orchestrator</span></div>
+          <a href="https://github.com/pavanpoojary348/distributed-task-orchestrator" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="distributed task orchestrator fastapi websockets leader election queue worker python fault tolerance repo pytest">
+            <div class="cmd-item-left"><i class="fas fa-network-wired"></i> <span>Distributed Task Orchestrator (Repo)</span></div>
             <span class="cmd-item-hint">GitHub Repo &rarr;</span>
+          </a>
+          <a href="https://github.com/pavanpoojary348/retinal-vessel-segmentation" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="morph vit retinal vessel segmentation image processing morphology pytorch drive">
+            <div class="cmd-item-left"><i class="fas fa-eye"></i> <span>Morph-ViT: Retinal Vessel Segmentation</span></div>
+            <span class="cmd-item-hint">GitHub Repo &rarr;</span>
+          </a>
+          <a href="https://github.com/pavanpoojary348/ML-mini-project" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="music genre classification audio dsp pytorch gtzan se-cnn mobilenetv2">
+            <div class="cmd-item-left"><i class="fas fa-music"></i> <span>Music Genre Classification (GTZAN)</span></div>
+            <span class="cmd-item-hint">GitHub Repo &rarr;</span>
+          </a>
+          <a href="https://github.com/pavanpoojary348/leetcode" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="leetcode c++ dsa algorithms solutions github">
+            <div class="cmd-item-left"><i class="fas fa-code"></i> <span>C++ LeetCode Solutions (GitHub)</span></div>
+            <span class="cmd-item-hint">34 Solutions &rarr;</span>
           </a>
           <a href="https://chainsentinel-app-eta.vercel.app" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="chainsentinel ibm telum linuxone datathon live demo">
             <div class="cmd-item-left"><i class="fas fa-shield-alt"></i> <span>ChainSentinel (IBM Z AI Demo)</span></div>

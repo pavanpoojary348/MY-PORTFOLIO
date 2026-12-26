@@ -34,14 +34,14 @@
         <div class="featured-badge"><i class="fas fa-network-wired" aria-hidden="true"></i> Fault-Tolerant Distributed Architecture</div>
         <div class="project-tech-badge"><i class="fas fa-server" aria-hidden="true"></i></div>
         <h3>Distributed Task Orchestrator &amp; Telemetry Command Center</h3>
-        <p>Production-grade, fault-tolerant background task orchestrator in <strong>Python (FastAPI, WebSockets, AsyncIO, PyTest)</strong>. Engineered with <strong>Active-Standby leader election (Zero SPOF)</strong> via heartbeat lease consensus, <strong>autonomous elastic cluster auto-scaling</strong> (surging from 3 to 8 workers), <strong>4-tier priority queuing</strong>, <strong>exponential backoff with jitter</strong>, and bi-directional real-time telemetry streaming to live dual Canvas performance charts.</p>
+        <p>Production-grade, fault-tolerant background task orchestrator in <strong>Python (FastAPI, WebSockets, AsyncIO, Docker, PyTest)</strong>. Engineered with <strong>Active-Standby leader election (Zero SPOF)</strong> via heartbeat lease consensus, <strong>autonomous elastic cluster auto-scaling</strong> (3 to 8 workers), <strong>4-tier priority queuing &amp; DLQ</strong>, <strong>exponential backoff with jitter</strong>, and live dual Canvas telemetry charts validated by <strong>51 automated tests</strong>.</p>
         <div class="project-tags">
           <span class="tag">Python 3.12</span>
           <span class="tag purple">FastAPI &amp; AsyncIO</span>
           <span class="tag purple">WebSockets (Zero-Lag)</span>
-          <span class="tag purple">Leader Election &amp; HA</span>
-          <span class="tag">Elastic Auto-Scaling</span>
-          <span class="tag pink">PyTest (34 Tests)</span>
+          <span class="tag purple">Leader Election &amp; DLQ</span>
+          <span class="tag">Docker &amp; Auto-Scaling</span>
+          <span class="tag pink">PyTest (51 Tests)</span>
         </div>
         <button type="button" class="project-cli-toggle" data-cli-toggle="cli-dto" aria-expanded="false">
           <i class="fas fa-terminal" aria-hidden="true"></i> <span>Peek CLI Output</span>
@@ -51,7 +51,7 @@
 [LEADER] coordinator-primary active (lease 3.0s renewed) | Hot Standby ready
 [QUEUE] Task #142 (CRITICAL) jumped front of queue -&gt; Dispatched to worker-alpha
 [AUTOSCALE] Queue pressure &gt;= 3 -&gt; Elastic worker surge spawned (4/8 nodes)
-[TESTS] 34 passed in 2.84s (100% unit, integration &amp; chaos coverage)</pre>
+[TESTS] 51 tests across HA, DLQ, autoscaler, dashboard, metrics &amp; security</pre>
         </div>
         <div class="project-links">
           <a href="https://distributed-task-orchestrator-five.vercel.app/" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo</a>
@@ -62,7 +62,71 @@
         </div>
       </div>
 
-      <!-- 1. ChainSentinel (IBM Z Datathon 2026) -->
+      <!-- 2. Morph-ViT: Retinal Blood Vessel Segmentation -->
+      <div class="project-card fade-up" data-project-category="ai-ml data">
+        <div class="project-preview-bar">
+          <div class="preview-dots"><span></span><span></span><span></span></div>
+          <span class="preview-title">morph_vit.py // drive-benchmark</span>
+          <span class="preview-status"><span class="status-dot"></span> VISION</span>
+        </div>
+        <div class="featured-badge"><i class="fas fa-eye" aria-hidden="true"></i> Hybrid Image Processing &amp; Vision Transformer</div>
+        <div class="project-tech-badge"><i class="fas fa-microscope" aria-hidden="true"></i></div>
+        <h3>Morph-ViT: Retinal Blood Vessel Segmentation</h3>
+        <p>Hybrid medical image-processing framework combining <strong>12-directional Top-Hat morphology &amp; CLAHE</strong> with a <strong>4-layer Vision Transformer + CNN stem</strong> on the public <strong>DRIVE benchmark</strong>. Evaluated strictly inside FOV masks, achieving <strong>92.35% accuracy</strong>, <strong>77.79% Dice (+13.65% over traditional morphology)</strong>, <strong>63.66% IoU</strong>, and <strong>94.94% AUC-ROC</strong> in a compact <strong>862K-parameter (3.29 MB)</strong> model.</p>
+        <div class="project-tags">
+          <span class="tag">PyTorch</span>
+          <span class="tag purple">Vision Transformers</span>
+          <span class="tag purple">Mathematical Morphology</span>
+          <span class="tag">DRIVE Benchmark</span>
+          <span class="tag pink">94.94% AUC-ROC</span>
+        </div>
+        <button type="button" class="project-cli-toggle" data-cli-toggle="cli-morph" aria-expanded="false">
+          <i class="fas fa-terminal" aria-hidden="true"></i> <span>Peek Benchmark Table</span>
+        </button>
+        <div class="project-cli-box" id="cli-morph">
+          <pre><span style="color:#38bdf8;">$ python main.py --eval --dataset=DRIVE</span>
+[TRAD] Top-Hat+CLAHE | Acc: 89.63% | Dice: 64.14% | AUC: 75.20%
+[BASE] U-Net (2015)  | Acc: 88.60% | Dice: 72.38% | AUC: 94.45%
+[OURS] Morph-ViT     | Acc: 92.35% | Dice: 77.79% | IoU: 63.66% | AUC: 94.94%</pre>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/pavanpoojary348/retinal-vessel-segmentation" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+        </div>
+      </div>
+
+      <!-- 3. AI-Powered Music Genre Classification -->
+      <div class="project-card fade-up" data-project-category="ai-ml web data">
+        <div class="project-preview-bar">
+          <div class="preview-dots"><span></span><span></span><span></span></div>
+          <span class="preview-title">predict_genre.py // audio-dsp</span>
+          <span class="preview-status"><span class="status-dot"></span> AUDIO</span>
+        </div>
+        <div class="featured-badge"><i class="fas fa-wave-square" aria-hidden="true"></i> Audio DSP &amp; Deep Learning</div>
+        <div class="project-tech-badge"><i class="fas fa-music" aria-hidden="true"></i></div>
+        <h3>AI-Powered Music Genre Classification (GTZAN)</h3>
+        <p>End-to-end audio signal processing &amp; deep learning web app built in <strong>PyTorch, Flask &amp; Docker</strong>. Resamples tracks to <strong>22.05 kHz</strong>, extracts 3s Log-Mel spectrograms &amp; acoustic features, and benchmarks an <strong>Enhanced SE-CNN</strong>, <strong>MobileNetV2</strong>, and soft-voting ensemble on leak-free song-level GTZAN splits, achieving <strong>99.23% song-level accuracy</strong> (<strong>99.22% Macro F1</strong>).</p>
+        <div class="project-tags">
+          <span class="tag">PyTorch</span>
+          <span class="tag purple">SE-CNN &amp; MobileNetV2</span>
+          <span class="tag purple">Log-Mel Spectrograms</span>
+          <span class="tag">Flask &amp; Docker</span>
+          <span class="tag pink">99.23% Song Acc</span>
+        </div>
+        <button type="button" class="project-cli-toggle" data-cli-toggle="cli-music" aria-expanded="false">
+          <i class="fas fa-terminal" aria-hidden="true"></i> <span>Peek Benchmark Table</span>
+        </button>
+        <div class="project-cli-box" id="cli-music">
+          <pre><span style="color:#38bdf8;">$ python show_scores.py --split=song-level-gtzan</span>
+[SE-CNN]    Segment: 97.30% | Song: 99.23% | Macro F1: 99.22% (~2.5M params)
+[ENSEMBLE]  Segment: 96.20% | Song: 97.69% | Macro F1: 97.64% (~5.8M params)
+[MOBILENET] Segment: 89.49% | Song: 92.28% | Macro F1: 92.24% (~3.3M params)</pre>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/pavanpoojary348/ML-mini-project" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+        </div>
+      </div>
+
+      <!-- 4. ChainSentinel (IBM Z Datathon 2026) -->
       <div class="project-card fade-up" data-project-category="ai-ml data">
         <div class="project-preview-bar">
           <div class="preview-dots"><span></span><span></span><span></span></div>
