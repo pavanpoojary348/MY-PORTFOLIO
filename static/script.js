@@ -1,12 +1,17 @@
-// ===== PARTICLE BACKGROUND (BATTERY & TAB-VISIBILITY OPTIMIZED) =====
+// ===== PARTICLE BACKGROUND (BATTERY, 30FPS CAP & BATCHED CANVAS OPTIMIZED) =====
 (function() {
   const canvas = document.getElementById('particles-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
   let W, H;
   const particles = [];
-  let isRunning = true;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let isRunning = !reducedMotion;
   let animFrameId = null;
+  let lastFrameTime = 0;
+  const FRAME_INTERVAL = 1000 / 30; // 30fps ambient background cap to keep UI & scroll 60-120fps smooth
 
   function resize() {
     W = canvas.width  = window.innerWidth;
@@ -16,70 +21,87 @@
   window.addEventListener('resize', resize, { passive: true });
 
   const COLORS = ['#38bdf8', '#3b82f6', '#6366f1'];
-  // Responsive particle density (20 on mobile, max 34 on desktop for 60-120fps smoothness)
-  const PARTICLE_COUNT = Math.min(34, Math.max(18, Math.floor(window.innerWidth / 40)));
+  const isMobile = window.innerWidth <= 768;
+  const PARTICLE_COUNT = isMobile ? 14 : Math.min(24, Math.max(16, Math.floor(window.innerWidth / 55)));
+  const buckets = [[], [], []];
+
   for (let i = 0; i < PARTICLE_COUNT; i++) {
-    particles.push({
-      x:     Math.random() * window.innerWidth,
-      y:     Math.random() * window.innerHeight,
-      r:     Math.random() * 1.3 + 0.4,
-      dx:    (Math.random() - 0.5) * 0.22,
-      dy:    (Math.random() - 0.5) * 0.22,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      alpha: Math.random() * 0.45 + 0.25
-    });
+    const colorIdx = i % COLORS.length;
+    const p = {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.3 + 0.5,
+      dx: (Math.random() - 0.5) * 0.35,
+      dy: (Math.random() - 0.5) * 0.35
+    };
+    particles.push(p);
+    buckets[colorIdx].push(p);
   }
 
-  function draw() {
-    if (!isRunning) return;
+  function renderFrame(advance) {
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Draw particles
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
+    // 1. Batch all particles into just 3 draw calls (1 per color)
+    ctx.globalAlpha = 0.45;
+    for (let c = 0; c < COLORS.length; c++) {
+      const group = buckets[c];
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = p.alpha;
-      ctx.fill();
-
-      p.x += p.dx;
-      p.y += p.dy;
-      if (p.x < 0) p.x = W;
-      if (p.x > W) p.x = 0;
-      if (p.y < 0) p.y = H;
-      if (p.y > H) p.y = 0;
-    }
-
-    // 2. High-performance batched line connection (1 single stroke call for entire frame)
-    ctx.beginPath();
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 0.5;
-    ctx.globalAlpha = 0.055;
-    for (let i = 0; i < particles.length; i++) {
-      const pi = particles[i];
-      for (let j = i + 1; j < particles.length; j++) {
-        const pj = particles[j];
-        const dx = pi.x - pj.x;
-        const dy = pi.y - pj.y;
-        if (Math.abs(dx) > 85 || Math.abs(dy) > 85) continue;
-        if (dx * dx + dy * dy < 7225) {
-          ctx.moveTo(pi.x, pi.y);
-          ctx.lineTo(pj.x, pj.y);
+      ctx.fillStyle = COLORS[c];
+      for (let i = 0; i < group.length; i++) {
+        const p = group[i];
+        ctx.moveTo(p.x + p.r, p.y);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        if (advance) {
+          p.x += p.dx;
+          p.y += p.dy;
+          if (p.x < 0) p.x = W;
+          else if (p.x > W) p.x = 0;
+          if (p.y < 0) p.y = H;
+          else if (p.y > H) p.y = 0;
         }
       }
+      ctx.fill();
     }
-    ctx.stroke();
-    ctx.globalAlpha = 1;
 
+    // 2. Single batched stroke pass for desktop connecting lines (skip on mobile for touch scroll smoothness)
+    if (W > 768) {
+      ctx.beginPath();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 0.5;
+      ctx.globalAlpha = 0.055;
+      for (let i = 0; i < particles.length; i++) {
+        const pi = particles[i];
+        for (let j = i + 1; j < particles.length; j++) {
+          const pj = particles[j];
+          const dx = pi.x - pj.x;
+          const dy = pi.y - pj.y;
+          if (Math.abs(dx) > 90 || Math.abs(dy) > 90) continue;
+          if (dx * dx + dy * dy < 8100) {
+            ctx.moveTo(pi.x, pi.y);
+            ctx.lineTo(pj.x, pj.y);
+          }
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function draw(now) {
+    if (!isRunning) return;
     animFrameId = requestAnimationFrame(draw);
+    if (now - lastFrameTime < FRAME_INTERVAL) return;
+    lastFrameTime = now;
+    renderFrame(true);
   }
 
   // Battery / CPU Saver: Pause animation when browser tab is inactive
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (animFrameId) cancelAnimationFrame(animFrameId);
-    } else if (isRunning) {
+      animFrameId = null;
+    } else if (isRunning && !animFrameId) {
+      lastFrameTime = performance.now();
       animFrameId = requestAnimationFrame(draw);
     }
   });
@@ -88,15 +110,20 @@
   window.__toggleParticles = function() {
     isRunning = !isRunning;
     if (isRunning) {
+      lastFrameTime = performance.now();
       animFrameId = requestAnimationFrame(draw);
     } else {
       if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = null;
       ctx.clearRect(0, 0, W, H);
     }
     return isRunning;
   };
 
-  animFrameId = requestAnimationFrame(draw);
+  renderFrame(false);
+  if (isRunning) {
+    animFrameId = requestAnimationFrame(draw);
+  }
 })();
 
 // ===== NAVBAR SCROLL =====
@@ -679,8 +706,8 @@ if (copyEmailBtn) {
       window.requestAnimationFrame(() => {
         const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
         const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
-        if (bar) bar.style.width = scrolled + '%';
+        const ratio = height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0;
+        if (bar) bar.style.transform = 'scaleX(' + ratio + ')';
         progressTicking = false;
       });
       progressTicking = true;
