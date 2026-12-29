@@ -125,7 +125,10 @@
 [MOBILENET] Segment: 89.49% | Song: 92.28% | Macro F1: 92.24% (~3.3M params)</pre>
         </div>
         <div class="project-links">
-          <a href="https://github.com/pavanpoojary348/ML-mini-project" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+          <button type="button" class="btn btn-primary btn-sm" id="openGtzanDemoBtn" aria-haspopup="dialog">
+            <i class="fas fa-headphones" aria-hidden="true"></i> Audio Demo
+          </button>
+          <a href="https://github.com/pavanpoojary348/ML-mini-project" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
         </div>
       </div>
 
@@ -190,7 +193,10 @@
 [RESULT] 0 false-positive classifications on validation set</pre>
         </div>
         <div class="project-links">
-          <a href="https://github.com/pavanpoojary348/E-mail-Spam-Detection" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+          <button type="button" class="btn btn-primary btn-sm" id="openSpamDemoBtn" aria-haspopup="dialog">
+            <i class="fas fa-shield-alt" aria-hidden="true"></i> Live Tester
+          </button>
+          <a href="https://github.com/pavanpoojary348/E-mail-Spam-Detection" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
         </div>
       </div>
 
@@ -556,6 +562,179 @@ HTTP/2 200 OK
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive GTZAN Audio & Spectrogram Demo Modal -->
+  <div id="gtzanDemoModal" class="resume-modal-overlay" role="dialog" aria-modal="true" aria-label="GTZAN Interactive Audio and Spectrogram Demo">
+    <div class="achievement-modal-content lab-modal-content">
+      <div class="resume-modal-header">
+        <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+          <i class="fas fa-wave-square" style="color: var(--cyan); font-size: 1.05rem; flex-shrink: 0;" aria-hidden="true"></i>
+          <span style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">GTZAN // Audio &amp; Spectrogram Lab</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <a href="https://github.com/pavanpoojary348/ML-mini-project" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-github" aria-hidden="true"></i> Repo
+          </a>
+          <button type="button" class="resume-modal-close" id="closeGtzanDemoBtn" aria-label="Close GTZAN Audio Demo">&times;</button>
+        </div>
+      </div>
+
+      <div class="lab-modal-body">
+        <div class="lab-status" id="gtzanStatus">Loading real PyTorch evaluation tracks&hellip;</div>
+
+        <!-- Track & Model Selectors -->
+        <div class="lab-controls-block">
+          <div class="morph-btn-group" id="gtzanTrackGroup" role="group" aria-label="Select GTZAN Genre Clip"></div>
+          <div class="morph-btn-group" id="gtzanModelGroup" role="group" aria-label="Select Model Architecture">
+            <button type="button" class="morph-pill active" data-gz-model="ensemble">Hybrid Ensemble</button>
+            <button type="button" class="morph-pill" data-gz-model="secnn">Enhanced SE-CNN</button>
+            <button type="button" class="morph-pill" data-gz-model="mobilenet">MobileNetV2</button>
+          </div>
+        </div>
+
+        <!-- Spectrogram + Playhead Stage -->
+        <div class="gz-spec-card">
+          <div class="gz-spec-top">
+            <span id="gzTrackLabel">Select a genre clip</span>
+            <span class="gz-pred-badge" id="gzTopPred">&mdash;</span>
+          </div>
+          <div class="gz-spec-stage" id="gzSpecStage">
+            <img id="gzMelImg" src="" alt="128-band Log-Mel spectrogram" class="gz-mel-img" />
+            <div class="gz-custom-placeholder" id="gzCustomPlaceholder" hidden>
+              <i class="fas fa-music" aria-hidden="true"></i>
+              <span>Live FFT visualizer active for local audio file</span>
+            </div>
+            <div class="gz-playhead" id="gzPlayhead" style="left: 0%;"></div>
+          </div>
+          <canvas id="gzSpectrumCanvas" class="gz-spectrum-canvas" width="600" height="72" aria-label="Live audio frequency spectrum"></canvas>
+
+          <!-- Mobile-friendly Audio Controls -->
+          <div class="gz-player-row">
+            <button type="button" class="gz-play-btn" id="gzPlayBtn" aria-label="Play audio clip">
+              <i class="fas fa-play" aria-hidden="true"></i>
+            </button>
+            <input type="range" id="gzSeek" class="gz-seek" min="0" max="100" value="0" step="0.5" aria-label="Seek audio position" />
+            <span class="gz-time" id="gzTime">0.0s</span>
+          </div>
+
+          <div class="gz-upload-row">
+            <label class="morph-pill gz-upload-pill">
+              <i class="fas fa-upload" aria-hidden="true"></i> Try Your Audio
+              <input type="file" id="gzFileInput" accept="audio/*" hidden />
+            </label>
+            <span class="gz-note" id="gzNote">Real 6s GTZAN excerpts evaluated by trained PyTorch checkpoints (<code>best_secnn_3s.pt</code> &amp; <code>best_mobilenet_3s.pt</code>).</span>
+          </div>
+          <audio id="gzAudio" preload="none"></audio>
+        </div>
+
+        <!-- Acoustic Features -->
+        <div class="morph-metrics-strip" id="gzFeaturesStrip">
+          <span><strong>Centroid:</strong> &mdash;</span>
+          <span><strong>RMS:</strong> &mdash;</span>
+          <span><strong>Dyn Range:</strong> &mdash;</span>
+          <span><strong>ZCR:</strong> &mdash;</span>
+        </div>
+
+        <!-- Probability Distribution Bars -->
+        <div class="gz-probs-card" id="gzProbsCard">
+          <div class="gz-probs-header">
+            <span>Top-5 Genre Probabilities</span>
+            <span id="gzModelNote">0.45&times;SE-CNN + 0.55&times;MobileNetV2</span>
+          </div>
+          <div id="gzProbBars" class="gz-prob-bars"></div>
+        </div>
+
+        <!-- Song-Level Test Benchmark Strip -->
+        <div class="morph-metrics-strip" id="gzBenchStrip">
+          <span><strong>SE-CNN:</strong> 99.23% song</span>
+          <span><strong>Ensemble:</strong> 97.69% song</span>
+          <span><strong>MobileNetV2:</strong> 92.28% song</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive In-Browser Spam Detector Modal -->
+  <div id="spamDemoModal" class="resume-modal-overlay" role="dialog" aria-modal="true" aria-label="Live In-Browser Email Spam Detector">
+    <div class="achievement-modal-content lab-modal-content">
+      <div class="resume-modal-header">
+        <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+          <i class="fas fa-shield-alt" style="color: var(--cyan); font-size: 1.05rem; flex-shrink: 0;" aria-hidden="true"></i>
+          <span style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Spam Engine // On-Device ML Tester</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <a href="https://github.com/pavanpoojary348/E-mail-Spam-Detection" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-github" aria-hidden="true"></i> Repo
+          </a>
+          <button type="button" class="resume-modal-close" id="closeSpamDemoBtn" aria-label="Close Spam Detector">&times;</button>
+        </div>
+      </div>
+
+      <div class="lab-modal-body">
+        <div class="lab-status" id="spamStatus">Loading trained TF-IDF &amp; classifier weights&hellip;</div>
+
+        <!-- Model Toggle & Quick Examples -->
+        <div class="lab-controls-block">
+          <div class="morph-btn-group" role="group" aria-label="Select Classification Model">
+            <button type="button" class="morph-pill active" data-spam-algo="lr">Logistic Regression</button>
+            <button type="button" class="morph-pill" data-spam-algo="nb">Multinomial Naive Bayes</button>
+          </div>
+          <div class="morph-btn-group" role="group" aria-label="Try Sample Messages">
+            <button type="button" class="morph-pill" data-spam-sample="prize">Prize Scam</button>
+            <button type="button" class="morph-pill" data-spam-sample="work">Work Email</button>
+            <button type="button" class="morph-pill" data-spam-sample="pharma">Pharma Offer</button>
+            <button type="button" class="morph-pill" data-spam-sample="sync">Meeting Sync</button>
+          </div>
+        </div>
+
+        <!-- Input Box -->
+        <div class="sp-input-wrap">
+          <label for="spamInput" class="sp-label">
+            <span>Paste any email or SMS message</span>
+            <button type="button" class="sp-clear-btn" id="spamClearBtn">Clear</button>
+          </label>
+          <textarea id="spamInput" class="sp-textarea" rows="4" placeholder="Type or tap a sample above to test live&hellip;"></textarea>
+        </div>
+
+        <!-- Verdict Card -->
+        <div class="sp-verdict-card" id="spamVerdictCard">
+          <div class="sp-verdict-top">
+            <span class="sp-badge sp-badge-idle" id="spamBadge">WAITING</span>
+            <span class="sp-confidence" id="spamConfidence">&mdash;</span>
+          </div>
+          <div class="sp-meter-track">
+            <div class="sp-meter-fill" id="spamMeterFill" style="width: 0%;"></div>
+          </div>
+          <div class="sp-verdict-meta">
+            <span id="spamLatency">Runs 100% locally in your browser</span>
+            <span id="spamTokenCount">0 matched features</span>
+          </div>
+        </div>
+
+        <!-- Feature Explainability Pills -->
+        <div class="sp-explain-card">
+          <div class="gz-probs-header">
+            <span>Top Trigger Features (TF-IDF &times; weight)</span>
+            <span><strong style="color:#f87171;">+</strong> Spam &nbsp; <strong style="color:#34d399;">&minus;</strong> Ham</span>
+          </div>
+          <div class="sp-chips" id="spamChips">
+            <span class="sp-chip-empty">Type a message to inspect word &amp; bigram contributions.</span>
+          </div>
+        </div>
+
+        <!-- Exact Exported Hold-out Metrics -->
+        <div class="morph-metrics-strip" id="spamBenchStrip">
+          <span><strong>Dataset:</strong> 5,728 emails</span>
+          <span><strong>Vocab:</strong> 5,000 n-grams</span>
+          <span><strong>NB:</strong> 98.52% Acc</span>
+          <span><strong>LR:</strong> 98.17% Acc / 98.10% Prec</span>
+        </div>
+        <p class="sp-privacy-note">
+          <i class="fas fa-lock" aria-hidden="true"></i> Exact scikit-learn weights exported from <code>emails.csv</code> &mdash; your text never leaves this device.
+        </p>
       </div>
     </div>
   </div>
@@ -1042,6 +1221,524 @@ HTTP/2 200 OK
         mvAfterSelect.addEventListener('change', (e) => {
           currentAfter = e.target.value;
           syncSliderUI();
+        });
+      }
+
+      // ===== GTZAN INTERACTIVE AUDIO & SPECTROGRAM LAB =====
+      const openGtzanBtn  = document.getElementById('openGtzanDemoBtn');
+      const gtzanModal    = document.getElementById('gtzanDemoModal');
+      const closeGtzanBtn = document.getElementById('closeGtzanDemoBtn');
+      if (openGtzanBtn && gtzanModal) {
+        const gzStatus    = document.getElementById('gtzanStatus');
+        const gzTracks    = document.getElementById('gtzanTrackGroup');
+        const gzModels    = document.getElementById('gtzanModelGroup');
+        const gzLabel     = document.getElementById('gzTrackLabel');
+        const gzTopPred   = document.getElementById('gzTopPred');
+        const gzMelImg    = document.getElementById('gzMelImg');
+        const gzCustomPh  = document.getElementById('gzCustomPlaceholder');
+        const gzPlayhead  = document.getElementById('gzPlayhead');
+        const gzCanvas    = document.getElementById('gzSpectrumCanvas');
+        const gzPlayBtn   = document.getElementById('gzPlayBtn');
+        const gzSeek      = document.getElementById('gzSeek');
+        const gzTime      = document.getElementById('gzTime');
+        const gzFileInput = document.getElementById('gzFileInput');
+        const gzNote      = document.getElementById('gzNote');
+        const gzFeatures  = document.getElementById('gzFeaturesStrip');
+        const gzProbsCard = document.getElementById('gzProbsCard');
+        const gzModelNote = document.getElementById('gzModelNote');
+        const gzProbBars  = document.getElementById('gzProbBars');
+        const gzAudio     = document.getElementById('gzAudio');
+        const gzCtx2d     = gzCanvas ? gzCanvas.getContext('2d') : null;
+
+        const MODEL_NOTES = {
+          ensemble: '0.45×SE-CNN + 0.55×MobileNetV2',
+          secnn: '4-stage CNN + Squeeze-and-Excitation (~2.5M params)',
+          mobilenet: 'Inverted residual backbone (~3.3M params)'
+        };
+
+        let gzData = null;
+        let gzActiveSample = null;
+        let gzActiveModel = 'ensemble';
+        let gzIsCustom = false;
+        let gzObjectUrl = null;
+        let gzRaf = null;
+        let gzAudioCtx = null;
+        let gzAnalyser = null;
+        let gzSourceWired = false;
+        let gzFreqData = null;
+
+        const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+
+        const drawIdleBars = (phase) => {
+          if (!gzCtx2d || !gzCanvas) return;
+          const w = gzCanvas.width;
+          const h = gzCanvas.height;
+          gzCtx2d.clearRect(0, 0, w, h);
+          const count = 36;
+          const gap = 4;
+          const bw = (w - gap * (count - 1)) / count;
+          for (let i = 0; i < count; i++) {
+            let amp = 0.08;
+            if (phase !== null) {
+              amp = 0.16 + 0.62 * Math.abs(Math.sin(phase * 3.2 + i * 0.42)) * Math.abs(Math.cos(phase * 1.4 - i * 0.15));
+            }
+            const bh = Math.max(4, amp * (h - 6));
+            const grad = gzCtx2d.createLinearGradient(0, h, 0, h - bh);
+            grad.addColorStop(0, '#38bdf8');
+            grad.addColorStop(1, '#a855f7');
+            gzCtx2d.fillStyle = grad;
+            gzCtx2d.fillRect(i * (bw + gap), h - bh, bw, bh);
+          }
+        };
+
+        const ensureAudioGraph = () => {
+          if (gzSourceWired) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          try {
+            gzAudioCtx = new AudioCtx();
+            gzAnalyser = gzAudioCtx.createAnalyser();
+            gzAnalyser.fftSize = 128;
+            gzAnalyser.smoothingTimeConstant = 0.78;
+            const src = gzAudioCtx.createMediaElementSource(gzAudio);
+            src.connect(gzAnalyser);
+            gzAnalyser.connect(gzAudioCtx.destination);
+            gzFreqData = new Uint8Array(gzAnalyser.frequencyBinCount);
+            gzSourceWired = true;
+          } catch (_) {
+            gzAnalyser = null;
+          }
+        };
+
+        const stopVisualLoop = () => {
+          if (gzRaf) {
+            cancelAnimationFrame(gzRaf);
+            gzRaf = null;
+          }
+        };
+
+        const startVisualLoop = () => {
+          stopVisualLoop();
+          const tick = (now) => {
+            if (gzAudio.duration && !Number.isNaN(gzAudio.duration)) {
+              const ratio = Math.min(1, Math.max(0, gzAudio.currentTime / gzAudio.duration));
+              gzPlayhead.style.left = `${(ratio * 100).toFixed(2)}%`;
+              gzSeek.value = String((ratio * 100).toFixed(1));
+              gzTime.textContent = `${gzAudio.currentTime.toFixed(1)}s`;
+            }
+            if (gzAnalyser && gzFreqData && gzCtx2d && gzCanvas) {
+              gzAnalyser.getByteFrequencyData(gzFreqData);
+              let energy = 0;
+              for (let i = 0; i < gzFreqData.length; i++) energy += gzFreqData[i];
+              if (energy > 0) {
+                const w = gzCanvas.width;
+                const h = gzCanvas.height;
+                gzCtx2d.clearRect(0, 0, w, h);
+                const count = 36;
+                const gap = 4;
+                const bw = (w - gap * (count - 1)) / count;
+                for (let i = 0; i < count; i++) {
+                  const val = gzFreqData[Math.min(i, gzFreqData.length - 1)] / 255;
+                  const bh = Math.max(4, val * (h - 6));
+                  const grad = gzCtx2d.createLinearGradient(0, h, 0, h - bh);
+                  grad.addColorStop(0, '#38bdf8');
+                  grad.addColorStop(1, '#a855f7');
+                  gzCtx2d.fillStyle = grad;
+                  gzCtx2d.fillRect(i * (bw + gap), h - bh, bw, bh);
+                }
+              } else {
+                drawIdleBars(now / 1000);
+              }
+            } else {
+              drawIdleBars(now / 1000);
+            }
+            if (!gzAudio.paused && !gzAudio.ended) {
+              gzRaf = requestAnimationFrame(tick);
+            }
+          };
+          gzRaf = requestAnimationFrame(tick);
+        };
+
+        const syncPlayBtn = () => {
+          const playing = !gzAudio.paused && !gzAudio.ended;
+          gzPlayBtn.innerHTML = playing
+            ? '<i class="fas fa-pause" aria-hidden="true"></i>'
+            : '<i class="fas fa-play" aria-hidden="true"></i>';
+          gzPlayBtn.setAttribute('aria-label', playing ? 'Pause audio clip' : 'Play audio clip');
+        };
+
+        const renderGtzanResults = () => {
+          if (gzIsCustom) {
+            gzProbsCard.hidden = true;
+            gzFeatures.hidden = true;
+            gzTopPred.textContent = 'Live Audio';
+            gzTopPred.className = 'gz-pred-badge gz-pred-neutral';
+            return;
+          }
+          if (!gzActiveSample) return;
+          gzProbsCard.hidden = false;
+          gzFeatures.hidden = false;
+          const probs = gzActiveSample.predictions[gzActiveModel];
+          const ranked = Object.entries(probs).sort((a, b) => b[1] - a[1]);
+          const [topGenre, topProb] = ranked[0];
+          const isMatch = topGenre === gzActiveSample.true_genre;
+
+          gzTopPred.textContent = `${cap(topGenre)} ${(topProb * 100).toFixed(1)}%`;
+          gzTopPred.className = `gz-pred-badge ${isMatch ? 'gz-pred-match' : 'gz-pred-miss'}`;
+          gzModelNote.textContent = MODEL_NOTES[gzActiveModel] || '';
+
+          const f = gzActiveSample.features;
+          gzFeatures.innerHTML = '';
+          [
+            ['Centroid', `${f.centroid_hz} Hz`],
+            ['RMS', `${f.rms_db} dB`],
+            ['Dyn Range', `${f.dynamic_range_db} dB`],
+            ['ZCR', `${f.zcr}`]
+          ].forEach(([k, v]) => {
+            const sp = document.createElement('span');
+            const st = document.createElement('strong');
+            st.textContent = `${k}: `;
+            sp.appendChild(st);
+            sp.appendChild(document.createTextNode(v));
+            gzFeatures.appendChild(sp);
+          });
+
+          gzProbBars.innerHTML = '';
+          ranked.slice(0, 5).forEach(([genre, prob]) => {
+            const row = document.createElement('div');
+            row.className = 'gz-prob-row';
+            const nameEl = document.createElement('span');
+            nameEl.className = 'gz-prob-name';
+            nameEl.textContent = genre === gzActiveSample.true_genre ? `${cap(genre)} ✓` : cap(genre);
+            const track = document.createElement('div');
+            track.className = 'gz-prob-track';
+            const fill = document.createElement('div');
+            fill.className = `gz-prob-fill ${genre === topGenre ? (isMatch ? 'is-top' : 'is-alt') : ''}`;
+            fill.style.width = `${Math.max(2, prob * 100).toFixed(1)}%`;
+            track.appendChild(fill);
+            const pct = document.createElement('span');
+            pct.className = 'gz-prob-pct';
+            pct.textContent = `${(prob * 100).toFixed(1)}%`;
+            row.append(nameEl, track, pct);
+            gzProbBars.appendChild(row);
+          });
+        };
+
+        const selectGtzanSample = (sample) => {
+          gzIsCustom = false;
+          gzActiveSample = sample;
+          gzAudio.pause();
+          stopVisualLoop();
+          gzAudio.src = sample.audio_url;
+          gzAudio.currentTime = 0;
+          gzMelImg.src = sample.mel_url;
+          gzMelImg.alt = `${sample.label} 128-band Log-Mel spectrogram`;
+          gzMelImg.hidden = false;
+          gzCustomPh.hidden = true;
+          gzLabel.textContent = `${sample.label} (${sample.source_file})`;
+          gzNote.textContent = 'Real 6s GTZAN excerpts evaluated by trained PyTorch checkpoints (best_secnn_3s.pt & best_mobilenet_3s.pt).';
+          gzPlayhead.style.left = '0%';
+          gzSeek.value = '0';
+          gzTime.textContent = '0.0s';
+          drawIdleBars(null);
+          syncPlayBtn();
+
+          gzTracks.querySelectorAll('[data-gz-track]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-gz-track') === sample.id);
+          });
+          renderGtzanResults();
+        };
+
+        const loadGtzanData = async () => {
+          if (gzData) return;
+          try {
+            const res = await fetch('/static/gtzan/samples.json');
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            gzData = await res.json();
+            gzStatus.hidden = true;
+            gzTracks.innerHTML = '';
+            gzData.samples.forEach(sample => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'morph-pill';
+              btn.setAttribute('data-gz-track', sample.id);
+              btn.textContent = cap(sample.id);
+              btn.addEventListener('click', () => selectGtzanSample(sample));
+              gzTracks.appendChild(btn);
+            });
+            selectGtzanSample(gzData.samples[0]);
+          } catch (err) {
+            gzStatus.textContent = 'Could not load GTZAN samples. Please refresh and try again.';
+            gzStatus.hidden = false;
+          }
+        };
+
+        const closeGtzanModal = () => {
+          gzAudio.pause();
+          stopVisualLoop();
+          syncPlayBtn();
+          gtzanModal.classList.remove('open');
+          document.body.style.overflow = '';
+        };
+
+        openGtzanBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          gtzanModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          drawIdleBars(null);
+          loadGtzanData();
+        });
+        if (closeGtzanBtn) closeGtzanBtn.addEventListener('click', closeGtzanModal);
+        gtzanModal.addEventListener('click', (e) => {
+          if (e.target === gtzanModal) closeGtzanModal();
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && gtzanModal.classList.contains('open')) closeGtzanModal();
+        });
+
+        gzModels.querySelectorAll('[data-gz-model]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            gzActiveModel = btn.getAttribute('data-gz-model');
+            gzModels.querySelectorAll('[data-gz-model]').forEach(b => b.classList.toggle('active', b === btn));
+            renderGtzanResults();
+          });
+        });
+
+        gzPlayBtn.addEventListener('click', async () => {
+          if (!gzAudio.src) return;
+          ensureAudioGraph();
+          if (gzAudioCtx && gzAudioCtx.state === 'suspended') {
+            try { await gzAudioCtx.resume(); } catch (_) {}
+          }
+          if (gzAudio.paused || gzAudio.ended) {
+            try {
+              await gzAudio.play();
+              startVisualLoop();
+            } catch (_) {}
+          } else {
+            gzAudio.pause();
+            stopVisualLoop();
+          }
+          syncPlayBtn();
+        });
+
+        gzAudio.addEventListener('ended', () => {
+          stopVisualLoop();
+          gzPlayhead.style.left = '100%';
+          syncPlayBtn();
+        });
+        gzAudio.addEventListener('pause', syncPlayBtn);
+        gzAudio.addEventListener('play', () => { syncPlayBtn(); startVisualLoop(); });
+
+        gzSeek.addEventListener('input', (e) => {
+          if (!gzAudio.duration || Number.isNaN(gzAudio.duration)) return;
+          const pct = Number(e.target.value) / 100;
+          gzAudio.currentTime = pct * gzAudio.duration;
+          gzPlayhead.style.left = `${(pct * 100).toFixed(2)}%`;
+          gzTime.textContent = `${gzAudio.currentTime.toFixed(1)}s`;
+        });
+
+        gzFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (gzObjectUrl) URL.revokeObjectURL(gzObjectUrl);
+          gzObjectUrl = URL.createObjectURL(file);
+          gzAudio.pause();
+          stopVisualLoop();
+          gzIsCustom = true;
+          gzAudio.src = gzObjectUrl;
+          gzMelImg.hidden = true;
+          gzCustomPh.hidden = false;
+          gzLabel.textContent = file.name;
+          gzNote.textContent = 'Client-side spectrum visualizer only — PyTorch genre inference runs on the 5 curated GTZAN tracks above.';
+          gzPlayhead.style.left = '0%';
+          gzSeek.value = '0';
+          gzTime.textContent = '0.0s';
+          gzTracks.querySelectorAll('[data-gz-track]').forEach(btn => btn.classList.remove('active'));
+          drawIdleBars(null);
+          syncPlayBtn();
+          renderGtzanResults();
+        });
+      }
+
+      // ===== LIVE IN-BROWSER EMAIL SPAM DETECTOR =====
+      const openSpamBtn  = document.getElementById('openSpamDemoBtn');
+      const spamModal    = document.getElementById('spamDemoModal');
+      const closeSpamBtn = document.getElementById('closeSpamDemoBtn');
+      if (openSpamBtn && spamModal) {
+        const spStatus     = document.getElementById('spamStatus');
+        const spInput      = document.getElementById('spamInput');
+        const spClearBtn   = document.getElementById('spamClearBtn');
+        const spBadge      = document.getElementById('spamBadge');
+        const spConf       = document.getElementById('spamConfidence');
+        const spMeterFill  = document.getElementById('spamMeterFill');
+        const spLatency    = document.getElementById('spamLatency');
+        const spTokenCount = document.getElementById('spamTokenCount');
+        const spChips      = document.getElementById('spamChips');
+
+        const SPAM_SAMPLES = {
+          prize: "Congratulations! You won a free iPhone. Click here to claim your prize now!",
+          work: "Hi team, please find the attached report for last week's project meeting and review before tomorrow.",
+          pharma: "Limited time offer! Save 75% on meds today, guaranteed satisfaction, worldwide shipping, order now!",
+          sync: "Subject: schedule update - can we move tomorrow's sync to 3pm in room 204? Thanks."
+        };
+
+        let spModel = null;
+        let spStopwords = null;
+        let spTermMap = null;
+        let spAlgo = 'lr';
+
+        const runSpamInference = () => {
+          const text = (spInput.value || '').trim();
+          if (!text || !spModel || !spTermMap) {
+            spBadge.textContent = 'WAITING';
+            spBadge.className = 'sp-badge sp-badge-idle';
+            spConf.textContent = '—';
+            spMeterFill.style.width = '0%';
+            spMeterFill.className = 'sp-meter-fill';
+            spTokenCount.textContent = '0 matched features';
+            spLatency.textContent = 'Runs 100% locally in your browser';
+            spChips.innerHTML = '';
+            const empty = document.createElement('span');
+            empty.className = 'sp-chip-empty';
+            empty.textContent = 'Type a message to inspect word & bigram contributions.';
+            spChips.appendChild(empty);
+            return;
+          }
+
+          const t0 = performance.now();
+          const tokens = text
+            .toLowerCase()
+            .replace(/http\S+|www\S+/g, '')
+            .replace(/<.*?>/g, '')
+            .replace(/[^a-z\s]/g, ' ')
+            .split(/\s+/)
+            .filter(w => w && w.length > 1 && !spStopwords.has(w));
+
+          const counts = new Map();
+          for (let i = 0; i < tokens.length; i++) {
+            const u = tokens[i];
+            if (spTermMap.has(u)) counts.set(u, (counts.get(u) || 0) + 1);
+            if (i + 1 < tokens.length) {
+              const b = `${u} ${tokens[i + 1]}`;
+              if (spTermMap.has(b)) counts.set(b, (counts.get(b) || 0) + 1);
+            }
+          }
+
+          let sqSum = 0;
+          const tfidf = [];
+          counts.forEach((tf, term) => {
+            const entry = spTermMap.get(term);
+            const val = tf * entry[0];
+            sqSum += val * val;
+            tfidf.push([term, val, entry]);
+          });
+          const norm = Math.sqrt(sqSum) || 1;
+          let score = spAlgo === 'nb' ? spModel.nb_bias : spModel.lr_bias;
+          const contribs = [];
+          tfidf.forEach(([term, val, entry]) => {
+            const x = val / norm;
+            const w = spAlgo === 'nb' ? entry[2] : entry[1];
+            const c = x * w;
+            score += c;
+            contribs.push([term, c]);
+          });
+
+          const probSpam = 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, score))));
+          const isSpam = probSpam >= 0.5;
+          const dt = Math.max(0.1, performance.now() - t0);
+
+          spBadge.textContent = isSpam ? 'SPAM' : 'HAM (SAFE)';
+          spBadge.className = `sp-badge ${isSpam ? 'sp-badge-spam' : 'sp-badge-ham'}`;
+          spConf.textContent = `${(probSpam * 100).toFixed(1)}% spam risk`;
+          spMeterFill.style.width = `${(probSpam * 100).toFixed(1)}%`;
+          spMeterFill.className = `sp-meter-fill ${isSpam ? 'is-spam' : 'is-ham'}`;
+          spLatency.textContent = `${dt.toFixed(1)} ms • on-device (${spAlgo === 'nb' ? 'Naive Bayes' : 'LogReg'})`;
+          spTokenCount.textContent = `${contribs.length} matched feature${contribs.length === 1 ? '' : 's'}`;
+
+          contribs.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+          spChips.innerHTML = '';
+          if (!contribs.length) {
+            const empty = document.createElement('span');
+            empty.className = 'sp-chip-empty';
+            empty.textContent = 'No vocabulary n-grams matched — prediction uses class prior only.';
+            spChips.appendChild(empty);
+          } else {
+            contribs.slice(0, 8).forEach(([term, c]) => {
+              const chip = document.createElement('span');
+              chip.className = `sp-chip ${c >= 0 ? 'is-spam' : 'is-ham'}`;
+              chip.textContent = `${c >= 0 ? '+' : ''}${c.toFixed(2)} "${term}"`;
+              spChips.appendChild(chip);
+            });
+          }
+        };
+
+        const loadSpamModel = async () => {
+          if (spModel) {
+            runSpamInference();
+            return;
+          }
+          try {
+            const res = await fetch('/static/spam_model.json');
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            spModel = await res.json();
+            spStopwords = new Set(spModel.stopwords);
+            spTermMap = new Map();
+            for (let i = 0; i < spModel.features.length; i++) {
+              const f = spModel.features[i];
+              spTermMap.set(f[0], [f[1], f[2], f[3]]);
+            }
+            spStatus.hidden = true;
+            if (!spInput.value.trim()) {
+              spInput.value = SPAM_SAMPLES.prize;
+            }
+            runSpamInference();
+          } catch (err) {
+            spStatus.textContent = 'Could not load spam model weights. Please refresh and try again.';
+            spStatus.hidden = false;
+          }
+        };
+
+        const closeSpamModal = () => {
+          spamModal.classList.remove('open');
+          document.body.style.overflow = '';
+        };
+
+        openSpamBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          spamModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          loadSpamModel();
+        });
+        if (closeSpamBtn) closeSpamBtn.addEventListener('click', closeSpamModal);
+        spamModal.addEventListener('click', (e) => {
+          if (e.target === spamModal) closeSpamModal();
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && spamModal.classList.contains('open')) closeSpamModal();
+        });
+
+        spamModal.querySelectorAll('[data-spam-algo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            spAlgo = btn.getAttribute('data-spam-algo');
+            spamModal.querySelectorAll('[data-spam-algo]').forEach(b => b.classList.toggle('active', b === btn));
+            runSpamInference();
+          });
+        });
+
+        spamModal.querySelectorAll('[data-spam-sample]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-spam-sample');
+            spInput.value = SPAM_SAMPLES[key] || '';
+            runSpamInference();
+          });
+        });
+
+        spInput.addEventListener('input', runSpamInference);
+        spClearBtn.addEventListener('click', () => {
+          spInput.value = '';
+          runSpamInference();
+          spInput.focus();
         });
       }
     });
