@@ -434,27 +434,41 @@ HTTP/2 200 OK
       </div>
 
       <div class="morph-modal-body">
-        <!-- Scan & Pipeline Preset Controls -->
+        <!-- Row 1: Scans + View/Action Tools -->
         <div class="morph-controls-bar">
           <div class="morph-btn-group" role="group" aria-label="Select DRIVE Test Scan">
             <button type="button" class="morph-pill active" data-mv-scan="01_test">DRIVE #01</button>
             <button type="button" class="morph-pill" data-mv-scan="02_test">DRIVE #02</button>
+            <button type="button" class="morph-pill" data-mv-scan="03_test">DRIVE #03</button>
           </div>
-          <div class="morph-btn-group" role="group" aria-label="Quick Comparison Presets">
-            <button type="button" class="morph-pill" data-mv-preset="raw,morph">Raw &rarr; Morph</button>
-            <button type="button" class="morph-pill" data-mv-preset="morph,binary">Morph &rarr; Mask</button>
-            <button type="button" class="morph-pill active" data-mv-preset="raw,overlay">Raw &rarr; Overlay</button>
-            <button type="button" class="morph-pill" data-mv-preset="prob,binary">Prob &rarr; Binary</button>
+          <div class="morph-btn-group" role="group" aria-label="Comparison Tools">
+            <button type="button" class="morph-pill active" id="mvModeSplitBtn" title="Draggable Split View"><i class="fas fa-columns" aria-hidden="true"></i> Split</button>
+            <button type="button" class="morph-pill" id="mvModeSideBtn" title="Side-by-Side View"><i class="fas fa-th-large" aria-hidden="true"></i> Side-by-Side</button>
+            <button type="button" class="morph-pill" id="mvSweepBtn" title="Auto-sweep comparison handle"><i class="fas fa-play" aria-hidden="true"></i> Sweep</button>
+            <button type="button" class="morph-pill" id="mvZoomBtn" title="Toggle 2x capillary zoom"><i class="fas fa-search-plus" aria-hidden="true"></i> 2&times;</button>
           </div>
         </div>
 
-        <!-- Draggable Before / After Viewport -->
+        <!-- Row 2: Pipeline Presets -->
+        <div class="morph-presets-row" role="group" aria-label="Quick Comparison Presets">
+          <button type="button" class="morph-pill" data-mv-preset="raw,morph">Raw &rarr; Morph</button>
+          <button type="button" class="morph-pill" data-mv-preset="morph,binary">Morph &rarr; Mask</button>
+          <button type="button" class="morph-pill active" data-mv-preset="raw,overlay">Raw &rarr; Overlay</button>
+          <button type="button" class="morph-pill" data-mv-preset="prob,binary">Prob &rarr; Binary</button>
+        </div>
+
+        <!-- Stage Viewport (Split Slider OR Side-by-Side) -->
         <div class="mv-stage-wrap">
           <div class="mv-compare" id="mvCompare" style="--mv-split: 50%;">
-            <img id="mvAfterImg" class="mv-img mv-after" src="" alt="After stage comparison" draggable="false" />
-            <img id="mvBeforeImg" class="mv-img mv-before" src="" alt="Before stage comparison" draggable="false" />
+            <div class="mv-layer mv-layer-after">
+              <img id="mvAfterImg" class="mv-img mv-after" src="" alt="After stage comparison" draggable="false" />
+            </div>
+            <div class="mv-layer mv-layer-before">
+              <img id="mvBeforeImg" class="mv-img mv-before" src="" alt="Before stage comparison" draggable="false" />
+            </div>
             <span class="mv-badge mv-badge-left" id="mvBeforeLabel">Raw Fundus</span>
             <span class="mv-badge mv-badge-right" id="mvAfterLabel">Morph-ViT Overlay</span>
+            <span class="mv-split-readout" id="mvSplitReadout">50%</span>
             <div class="mv-divider" aria-hidden="true">
               <div class="mv-handle"><i class="fas fa-arrows-alt-h"></i></div>
             </div>
@@ -462,7 +476,10 @@ HTTP/2 200 OK
           </div>
         </div>
 
-        <!-- Independent Layer Selectors -->
+        <!-- Dynamic Pipeline Caption -->
+        <p class="morph-caption" id="mvCaption">Drag the handle to reveal Morph-ViT&rsquo;s green vessel overlay directly over the unseen DRIVE fundus scan.</p>
+
+        <!-- Independent Layer Selectors + Swap Button -->
         <div class="morph-select-row">
           <label class="morph-select-label">
             <span>Left (Before)</span>
@@ -474,7 +491,9 @@ HTTP/2 200 OK
               <option value="overlay">Morph-ViT Overlay</option>
             </select>
           </label>
-          <span class="morph-hint"><i class="fas fa-hand-pointer" aria-hidden="true"></i> Drag or use &larr; &rarr; keys</span>
+          <button type="button" class="morph-swap-btn" id="mvSwapBtn" title="Swap Left & Right layers" aria-label="Swap Left and Right layers">
+            <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+          </button>
           <label class="morph-select-label">
             <span>Right (After)</span>
             <select id="mvAfterSelect" class="morph-select">
@@ -487,13 +506,55 @@ HTTP/2 200 OK
           </label>
         </div>
 
-        <!-- Real DRIVE Benchmark Strip -->
+        <!-- Compact Benchmark Strip + Expandable Baseline Table -->
         <div class="morph-metrics-strip">
-          <span><strong>Accuracy:</strong> 92.35%</span>
-          <span><strong>Dice (F1):</strong> 77.79%</span>
+          <span><strong>Acc:</strong> 92.35%</span>
+          <span><strong>Dice:</strong> 77.79%</span>
           <span><strong>IoU:</strong> 63.66%</span>
-          <span><strong>AUC-ROC:</strong> 94.94%</span>
-          <span><strong>Size:</strong> 3.29 MB (862K params)</span>
+          <span><strong>AUC:</strong> 94.94%</span>
+          <button type="button" class="morph-bench-toggle" id="mvBenchToggle" aria-expanded="false">
+            <i class="fas fa-chart-bar" aria-hidden="true"></i> <span>vs. Baselines</span>
+          </button>
+        </div>
+        <div class="morph-bench-table-wrap" id="mvBenchTable" hidden>
+          <table class="morph-bench-table">
+            <thead>
+              <tr>
+                <th>Model (DRIVE FOV)</th>
+                <th>Acc</th>
+                <th>Dice</th>
+                <th>IoU</th>
+                <th>AUC</th>
+                <th>Size</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Top-Hat + CLAHE</td>
+                <td>89.63%</td>
+                <td>64.14%</td>
+                <td>47.21%</td>
+                <td>75.20%</td>
+                <td>0.00 MB</td>
+              </tr>
+              <tr>
+                <td>U-Net (2015)</td>
+                <td>88.60%</td>
+                <td>72.38%</td>
+                <td>56.71%</td>
+                <td>94.45%</td>
+                <td>1.88 MB</td>
+              </tr>
+              <tr class="mv-row-best">
+                <td>Morph-ViT (Ours)</td>
+                <td>92.35%</td>
+                <td>77.79%</td>
+                <td>63.66%</td>
+                <td>94.94%</td>
+                <td>3.29 MB</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -770,8 +831,17 @@ HTTP/2 200 OK
       const mvAfterImg     = document.getElementById('mvAfterImg');
       const mvBeforeLabel  = document.getElementById('mvBeforeLabel');
       const mvAfterLabel   = document.getElementById('mvAfterLabel');
+      const mvSplitReadout = document.getElementById('mvSplitReadout');
+      const mvCaption      = document.getElementById('mvCaption');
       const mvBeforeSelect = document.getElementById('mvBeforeSelect');
       const mvAfterSelect  = document.getElementById('mvAfterSelect');
+      const mvModeSplitBtn = document.getElementById('mvModeSplitBtn');
+      const mvModeSideBtn  = document.getElementById('mvModeSideBtn');
+      const mvSweepBtn     = document.getElementById('mvSweepBtn');
+      const mvZoomBtn      = document.getElementById('mvZoomBtn');
+      const mvSwapBtn      = document.getElementById('mvSwapBtn');
+      const mvBenchToggle  = document.getElementById('mvBenchToggle');
+      const mvBenchTable   = document.getElementById('mvBenchTable');
 
       if (openMorphBtn && morphModal && mvCompare && mvRange) {
         const MV_LABELS = {
@@ -788,11 +858,75 @@ HTTP/2 200 OK
           binary: 'png',
           overlay: 'jpg'
         };
+        const MV_CAPTIONS = {
+          'raw,morph': '12-directional Top-Hat morphology + CLAHE boosts faint capillary ridges before the Vision Transformer sees the image.',
+          'morph,binary': 'Morph-ViT connects broken vessels and suppresses noisy specks compared with raw Top-Hat filtering.',
+          'raw,overlay': 'Green overlay shows Morph-ViT vessel detections aligned directly over the unseen DRIVE fundus photograph.',
+          'prob,binary': 'Post-processing thresholds the soft probability map and removes isolated specks (<= 10 px) for a clean clinical mask.'
+        };
         let currentScan = '01_test';
         let currentBefore = 'raw';
         let currentAfter = 'overlay';
+        let isSideBySide = false;
+        let isZoomed = false;
+        let sweepRaf = null;
+        let sweepStart = 0;
 
         const mvUrl = (scan, stage) => `/static/morph_vit/${scan}_${stage}.${MV_EXT[stage]}`;
+
+        const setSplit = (pct) => {
+          const clamped = Math.max(0, Math.min(100, Number(pct)));
+          mvCompare.style.setProperty('--mv-split', `${clamped}%`);
+          mvRange.value = String(clamped);
+          if (mvSplitReadout) mvSplitReadout.textContent = `${Math.round(clamped)}%`;
+        };
+
+        const stopSweep = () => {
+          if (sweepRaf) {
+            cancelAnimationFrame(sweepRaf);
+            sweepRaf = null;
+          }
+          if (mvSweepBtn) {
+            mvSweepBtn.classList.remove('active');
+            mvSweepBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> Sweep';
+          }
+        };
+
+        const startSweep = () => {
+          if (isSideBySide) setViewMode(false);
+          stopSweep();
+          sweepStart = performance.now();
+          if (mvSweepBtn) {
+            mvSweepBtn.classList.add('active');
+            mvSweepBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i> Pause';
+          }
+          const step = (now) => {
+            const t = (now - sweepStart) / 3600;
+            // Smooth sine sweep: 50% -> 86% -> 14% -> 50%
+            const pct = 50 + 36 * Math.sin(t * Math.PI * 2);
+            setSplit(pct);
+            sweepRaf = requestAnimationFrame(step);
+          };
+          sweepRaf = requestAnimationFrame(step);
+        };
+
+        const setViewMode = (sideBySide) => {
+          isSideBySide = sideBySide;
+          if (sideBySide) stopSweep();
+          mvCompare.classList.toggle('side-by-side', sideBySide);
+          if (mvModeSplitBtn) mvModeSplitBtn.classList.toggle('active', !sideBySide);
+          if (mvModeSideBtn) mvModeSideBtn.classList.toggle('active', sideBySide);
+        };
+
+        const setZoom = (enabled) => {
+          isZoomed = enabled;
+          mvCompare.classList.toggle('zoomed', enabled);
+          if (mvZoomBtn) mvZoomBtn.classList.toggle('active', enabled);
+          if (!enabled) {
+            mvCompare.style.setProperty('--mv-ox', '50%');
+            mvCompare.style.setProperty('--mv-oy', '50%');
+          }
+        };
 
         const syncSliderUI = () => {
           mvBeforeImg.src = mvUrl(currentScan, currentBefore);
@@ -804,22 +938,23 @@ HTTP/2 200 OK
           mvBeforeSelect.value = currentBefore;
           mvAfterSelect.value = currentAfter;
 
+          const key = `${currentBefore},${currentAfter}`;
+          if (mvCaption) {
+            mvCaption.textContent = MV_CAPTIONS[key] || `Comparing ${MV_LABELS[currentBefore]} (left) against ${MV_LABELS[currentAfter]} (right) on unseen scan ${currentScan}.`;
+          }
+
           morphModal.querySelectorAll('[data-mv-scan]').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-mv-scan') === currentScan);
           });
           morphModal.querySelectorAll('[data-mv-preset]').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-mv-preset') === `${currentBefore},${currentAfter}`);
+            btn.classList.toggle('active', btn.getAttribute('data-mv-preset') === key);
           });
-        };
-
-        const setSplit = (pct) => {
-          const clamped = Math.max(0, Math.min(100, Number(pct)));
-          mvCompare.style.setProperty('--mv-split', `${clamped}%`);
-          mvRange.value = String(clamped);
         };
 
         const openMorphModal = () => {
           syncSliderUI();
+          setViewMode(false);
+          setZoom(false);
           setSplit(50);
           morphModal.classList.add('open');
           document.body.style.overflow = 'hidden';
@@ -827,6 +962,8 @@ HTTP/2 200 OK
         };
 
         const closeMorphModal = () => {
+          stopSweep();
+          setZoom(false);
           morphModal.classList.remove('open');
           document.body.style.overflow = '';
         };
@@ -843,7 +980,46 @@ HTTP/2 200 OK
           if (e.key === 'Escape' && morphModal.classList.contains('open')) closeMorphModal();
         });
 
-        mvRange.addEventListener('input', (e) => setSplit(e.target.value));
+        mvRange.addEventListener('input', (e) => {
+          stopSweep();
+          setSplit(e.target.value);
+        });
+        mvRange.addEventListener('pointerdown', stopSweep);
+
+        // Smooth synchronized pan-on-move when 2x capillary zoom is enabled
+        mvCompare.addEventListener('pointermove', (e) => {
+          if (!isZoomed) return;
+          const tile = isSideBySide ? e.target.closest('.mv-layer') : null;
+          const rect = (tile || mvCompare).getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const ox = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+          const oy = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+          mvCompare.style.setProperty('--mv-ox', `${ox.toFixed(1)}%`);
+          mvCompare.style.setProperty('--mv-oy', `${oy.toFixed(1)}%`);
+        });
+
+        if (mvModeSplitBtn) mvModeSplitBtn.addEventListener('click', () => setViewMode(false));
+        if (mvModeSideBtn) mvModeSideBtn.addEventListener('click', () => setViewMode(true));
+        if (mvSweepBtn) mvSweepBtn.addEventListener('click', () => {
+          if (sweepRaf) stopSweep();
+          else startSweep();
+        });
+        if (mvZoomBtn) mvZoomBtn.addEventListener('click', () => setZoom(!isZoomed));
+        if (mvSwapBtn) mvSwapBtn.addEventListener('click', () => {
+          const tmp = currentBefore;
+          currentBefore = currentAfter;
+          currentAfter = tmp;
+          syncSliderUI();
+        });
+        if (mvBenchToggle && mvBenchTable) {
+          mvBenchToggle.addEventListener('click', () => {
+            const willOpen = mvBenchTable.hasAttribute('hidden');
+            if (willOpen) mvBenchTable.removeAttribute('hidden');
+            else mvBenchTable.setAttribute('hidden', '');
+            mvBenchToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            mvBenchToggle.classList.toggle('active', willOpen);
+          });
+        }
 
         morphModal.querySelectorAll('[data-mv-scan]').forEach(btn => {
           btn.addEventListener('click', () => {
