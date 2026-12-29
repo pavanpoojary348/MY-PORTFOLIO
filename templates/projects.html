@@ -90,7 +90,10 @@
 [OURS] Morph-ViT     | Acc: 92.35% | Dice: 77.79% | IoU: 63.66% | AUC: 94.94%</pre>
         </div>
         <div class="project-links">
-          <a href="https://github.com/pavanpoojary348/retinal-vessel-segmentation" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+          <button type="button" class="btn btn-primary btn-sm" id="openMorphSliderBtn" aria-haspopup="dialog">
+            <i class="fas fa-sliders-h" aria-hidden="true"></i> Interactive Slider
+          </button>
+          <a href="https://github.com/pavanpoojary348/retinal-vessel-segmentation" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
         </div>
       </div>
 
@@ -413,6 +416,88 @@ HTTP/2 200 OK
       </div>
     </div>
   </div>
+
+  <!-- Interactive Morph-ViT Before/After Comparison Slider Modal -->
+  <div id="morphSliderModal" class="resume-modal-overlay" role="dialog" aria-modal="true" aria-label="Morph-ViT Interactive Comparison Slider">
+    <div class="achievement-modal-content morph-modal-content">
+      <div class="resume-modal-header">
+        <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+          <i class="fas fa-eye" style="color: var(--cyan); font-size: 1.05rem; flex-shrink: 0;" aria-hidden="true"></i>
+          <span style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Morph-ViT // Interactive DRIVE Comparison</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <a href="https://github.com/pavanpoojary348/retinal-vessel-segmentation" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-github" aria-hidden="true"></i> Repo
+          </a>
+          <button type="button" class="resume-modal-close" id="closeMorphSliderBtn" aria-label="Close Morph-ViT Slider">&times;</button>
+        </div>
+      </div>
+
+      <div class="morph-modal-body">
+        <!-- Scan & Pipeline Preset Controls -->
+        <div class="morph-controls-bar">
+          <div class="morph-btn-group" role="group" aria-label="Select DRIVE Test Scan">
+            <button type="button" class="morph-pill active" data-mv-scan="01_test">DRIVE #01</button>
+            <button type="button" class="morph-pill" data-mv-scan="02_test">DRIVE #02</button>
+          </div>
+          <div class="morph-btn-group" role="group" aria-label="Quick Comparison Presets">
+            <button type="button" class="morph-pill" data-mv-preset="raw,morph">Raw &rarr; Morph</button>
+            <button type="button" class="morph-pill" data-mv-preset="morph,binary">Morph &rarr; Mask</button>
+            <button type="button" class="morph-pill active" data-mv-preset="raw,overlay">Raw &rarr; Overlay</button>
+            <button type="button" class="morph-pill" data-mv-preset="prob,binary">Prob &rarr; Binary</button>
+          </div>
+        </div>
+
+        <!-- Draggable Before / After Viewport -->
+        <div class="mv-stage-wrap">
+          <div class="mv-compare" id="mvCompare" style="--mv-split: 50%;">
+            <img id="mvAfterImg" class="mv-img mv-after" src="" alt="After stage comparison" draggable="false" />
+            <img id="mvBeforeImg" class="mv-img mv-before" src="" alt="Before stage comparison" draggable="false" />
+            <span class="mv-badge mv-badge-left" id="mvBeforeLabel">Raw Fundus</span>
+            <span class="mv-badge mv-badge-right" id="mvAfterLabel">Morph-ViT Overlay</span>
+            <div class="mv-divider" aria-hidden="true">
+              <div class="mv-handle"><i class="fas fa-arrows-alt-h"></i></div>
+            </div>
+            <input type="range" id="mvRange" class="mv-range" min="0" max="100" value="50" aria-label="Drag to compare before and after segmentation stages" />
+          </div>
+        </div>
+
+        <!-- Independent Layer Selectors -->
+        <div class="morph-select-row">
+          <label class="morph-select-label">
+            <span>Left (Before)</span>
+            <select id="mvBeforeSelect" class="morph-select">
+              <option value="raw" selected>Raw Fundus (RGB)</option>
+              <option value="morph">Top-Hat Morphology</option>
+              <option value="prob">Probability Map</option>
+              <option value="binary">Binary Vessel Mask</option>
+              <option value="overlay">Morph-ViT Overlay</option>
+            </select>
+          </label>
+          <span class="morph-hint"><i class="fas fa-hand-pointer" aria-hidden="true"></i> Drag or use &larr; &rarr; keys</span>
+          <label class="morph-select-label">
+            <span>Right (After)</span>
+            <select id="mvAfterSelect" class="morph-select">
+              <option value="raw">Raw Fundus (RGB)</option>
+              <option value="morph">Top-Hat Morphology</option>
+              <option value="prob">Probability Map</option>
+              <option value="binary">Binary Vessel Mask</option>
+              <option value="overlay" selected>Morph-ViT Overlay</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Real DRIVE Benchmark Strip -->
+        <div class="morph-metrics-strip">
+          <span><strong>Accuracy:</strong> 92.35%</span>
+          <span><strong>Dice (F1):</strong> 77.79%</span>
+          <span><strong>IoU:</strong> 63.66%</span>
+          <span><strong>AUC-ROC:</strong> 94.94%</span>
+          <span><strong>Size:</strong> 3.29 MB (862K params)</span>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -672,6 +757,115 @@ HTTP/2 200 OK
         btnReset.addEventListener('click', () => {
           initDemoSimulation();
           logMsg('[RESET] Cluster state reset to initial baseline', '#10b981');
+        });
+      }
+
+      // ===== MORPH-VIT INTERACTIVE BEFORE/AFTER SLIDER CONTROLLER =====
+      const openMorphBtn   = document.getElementById('openMorphSliderBtn');
+      const morphModal     = document.getElementById('morphSliderModal');
+      const closeMorphBtn  = document.getElementById('closeMorphSliderBtn');
+      const mvCompare      = document.getElementById('mvCompare');
+      const mvRange        = document.getElementById('mvRange');
+      const mvBeforeImg    = document.getElementById('mvBeforeImg');
+      const mvAfterImg     = document.getElementById('mvAfterImg');
+      const mvBeforeLabel  = document.getElementById('mvBeforeLabel');
+      const mvAfterLabel   = document.getElementById('mvAfterLabel');
+      const mvBeforeSelect = document.getElementById('mvBeforeSelect');
+      const mvAfterSelect  = document.getElementById('mvAfterSelect');
+
+      if (openMorphBtn && morphModal && mvCompare && mvRange) {
+        const MV_LABELS = {
+          raw: 'Raw Fundus',
+          morph: 'Top-Hat Morphology',
+          prob: 'Probability Map',
+          binary: 'Binary Mask',
+          overlay: 'Morph-ViT Overlay'
+        };
+        const MV_EXT = {
+          raw: 'jpg',
+          morph: 'jpg',
+          prob: 'jpg',
+          binary: 'png',
+          overlay: 'jpg'
+        };
+        let currentScan = '01_test';
+        let currentBefore = 'raw';
+        let currentAfter = 'overlay';
+
+        const mvUrl = (scan, stage) => `/static/morph_vit/${scan}_${stage}.${MV_EXT[stage]}`;
+
+        const syncSliderUI = () => {
+          mvBeforeImg.src = mvUrl(currentScan, currentBefore);
+          mvBeforeImg.alt = `${currentScan} ${MV_LABELS[currentBefore]}`;
+          mvAfterImg.src = mvUrl(currentScan, currentAfter);
+          mvAfterImg.alt = `${currentScan} ${MV_LABELS[currentAfter]}`;
+          mvBeforeLabel.textContent = MV_LABELS[currentBefore];
+          mvAfterLabel.textContent = MV_LABELS[currentAfter];
+          mvBeforeSelect.value = currentBefore;
+          mvAfterSelect.value = currentAfter;
+
+          morphModal.querySelectorAll('[data-mv-scan]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-mv-scan') === currentScan);
+          });
+          morphModal.querySelectorAll('[data-mv-preset]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-mv-preset') === `${currentBefore},${currentAfter}`);
+          });
+        };
+
+        const setSplit = (pct) => {
+          const clamped = Math.max(0, Math.min(100, Number(pct)));
+          mvCompare.style.setProperty('--mv-split', `${clamped}%`);
+          mvRange.value = String(clamped);
+        };
+
+        const openMorphModal = () => {
+          syncSliderUI();
+          setSplit(50);
+          morphModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          setTimeout(() => mvRange.focus(), 60);
+        };
+
+        const closeMorphModal = () => {
+          morphModal.classList.remove('open');
+          document.body.style.overflow = '';
+        };
+
+        openMorphBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openMorphModal();
+        });
+        if (closeMorphBtn) closeMorphBtn.addEventListener('click', closeMorphModal);
+        morphModal.addEventListener('click', (e) => {
+          if (e.target === morphModal) closeMorphModal();
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && morphModal.classList.contains('open')) closeMorphModal();
+        });
+
+        mvRange.addEventListener('input', (e) => setSplit(e.target.value));
+
+        morphModal.querySelectorAll('[data-mv-scan]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentScan = btn.getAttribute('data-mv-scan');
+            syncSliderUI();
+          });
+        });
+        morphModal.querySelectorAll('[data-mv-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const parts = btn.getAttribute('data-mv-preset').split(',');
+            currentBefore = parts[0];
+            currentAfter = parts[1];
+            syncSliderUI();
+          });
+        });
+        mvBeforeSelect.addEventListener('change', (e) => {
+          currentBefore = e.target.value;
+          syncSliderUI();
+        });
+        mvAfterSelect.addEventListener('change', (e) => {
+          currentAfter = e.target.value;
+          syncSliderUI();
         });
       }
     });

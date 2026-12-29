@@ -1782,5 +1782,197 @@ svg {
   }
 }
 
+/* ===== MORPH-VIT INTERACTIVE BEFORE/AFTER SLIDER ===== */
+.morph-modal-content {
+  width: min(95vw, 720px);
+  max-height: 92dvh;
+}
+.morph-modal-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  background: rgba(4, 7, 14, 0.96);
+}
+.morph-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.morph-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.morph-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: var(--text-muted);
+  font-family: 'Fira Code', monospace;
+  font-size: 0.72rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.morph-pill:hover {
+  border-color: var(--cyan);
+  color: var(--text-primary);
+}
+.morph-pill.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+.mv-stage-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.mv-compare {
+  position: relative;
+  width: min(100%, 460px);
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: #000;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.mv-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  display: block;
+}
+.mv-before {
+  clip-path: inset(0 calc(100% - var(--mv-split, 50%)) 0 0);
+}
+.mv-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--mv-split, 50%);
+  width: 2px;
+  background: var(--cyan);
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+  pointer-events: none;
+  z-index: 2;
+}
+.mv-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(6, 9, 17, 0.92);
+  border: 2px solid var(--cyan);
+  color: var(--cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+}
+.mv-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 3;
+}
+.mv-badge {
+  position: absolute;
+  top: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(6, 9, 17, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--text-primary);
+  font-family: 'Fira Code', monospace;
+  font-size: 0.7rem;
+  pointer-events: none;
+  z-index: 2;
+}
+.mv-badge-left { left: 10px; }
+.mv-badge-right { right: 10px; }
+.morph-select-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+.morph-select-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-family: 'Fira Code', monospace;
+  color: var(--cyan);
+  flex: 1;
+  min-width: 140px;
+}
+.morph-select {
+  background: rgba(11, 17, 30, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  color: var(--text-primary);
+  padding: 7px 10px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  outline: none;
+}
+.morph-select:focus {
+  border-color: var(--cyan);
+}
+.morph-hint {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding-bottom: 8px;
+}
+.morph-metrics-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(11, 17, 30, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  font-family: 'Fira Code', monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.morph-metrics-strip strong {
+  color: var(--cyan);
+}
+@media (max-width: 600px) {
+  .morph-modal-body {
+    padding: 12px;
+  }
+  .morph-hint {
+    width: 100%;
+    order: 3;
+    padding-bottom: 0;
+  }
+}
+
 
 
