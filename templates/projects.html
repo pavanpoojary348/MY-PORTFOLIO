@@ -160,7 +160,7 @@
         </div>
       </div>
 
-      <!-- 2. Email Spam Detection -->
+      <!-- 5. Email Spam Detection -->
       <div class="project-card fade-up" data-project-category="ai-ml">
         <div class="project-preview-bar">
           <div class="preview-dots"><span></span><span></span><span></span></div>
@@ -191,7 +191,7 @@
         </div>
       </div>
 
-      <!-- 3. Hostel Allocation Management System -->
+      <!-- 6. Hostel Allocation Management System -->
       <div class="project-card fade-up" data-project-category="web">
         <div class="project-preview-bar">
           <div class="preview-dots"><span></span><span></span><span></span></div>
@@ -221,7 +221,7 @@
         </div>
       </div>
 
-      <!-- 4. High-Performance Flask Portfolio Platform -->
+      <!-- 7. High-Performance Flask Portfolio Platform -->
       <div class="project-card fade-up" data-project-category="web">
         <div class="project-preview-bar">
           <div class="preview-dots"><span></span><span></span><span></span></div>
@@ -253,7 +253,7 @@ HTTP/2 200 OK
         </div>
       </div>
 
-      <!-- 5. Quote Saver Web App -->
+      <!-- 8. Quote Saver Web App -->
       <div class="project-card fade-up" data-project-category="web">
         <div class="project-preview-bar">
           <div class="preview-dots"><span></span><span></span><span></span></div>
@@ -275,7 +275,7 @@ HTTP/2 200 OK
         </button>
         <div class="project-cli-box" id="cli-quotes">
           <pre><span style="color:#38bdf8;">$ python -m pytest tests/test_security.py</span>
-[SECURITY] Parameterized SQL statement check: PASSED (100% immune)
+[SECURITY] Parameterized SQL statement check: PASSED
 [SPEED] Indexed lookup benchmark across 1,000 rows: 3.2ms</pre>
         </div>
         <div class="project-links">
@@ -283,7 +283,7 @@ HTTP/2 200 OK
         </div>
       </div>
 
-      <!-- 6. Bank Data Automated ETL Pipeline -->
+      <!-- 9. Bank Data Automated ETL Pipeline -->
       <div class="project-card fade-up" data-project-category="data">
         <div class="project-preview-bar">
           <div class="preview-dots"><span></span><span></span><span></span></div>
@@ -319,7 +319,7 @@ HTTP/2 200 OK
 
   <!-- Live Interactive Orchestrator Demo Modal -->
   <div id="orchestratorDemoModal" class="resume-modal-overlay" role="dialog" aria-modal="true" aria-label="Distributed Task Orchestrator Live Demo Modal">
-    <div class="resume-modal-content" style="max-width: 900px; height: 90vh;">
+    <div class="resume-modal-content" style="max-width: 900px; height: min(90dvh, 760px);">
       <div class="resume-modal-header" style="background: rgba(10, 15, 30, 0.98); border-bottom: 1px solid var(--glass-border); padding: 14px 20px;">
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981;"></span>
@@ -485,6 +485,9 @@ HTTP/2 200 OK
 
       // Simulation State
       let simTimer = null;
+      let simTaskTimeouts = [];
+      let simRunId = 0;
+      let autoWorkerSeq = 0;
       let simTerm = 1;
       let simLeader = 'coordinator-primary';
       let simWorkers = [
@@ -500,8 +503,18 @@ HTTP/2 200 OK
         if (!consoleEl) return;
         const time = new Date().toTimeString().split(' ')[0];
         const line = document.createElement('div');
-        line.innerHTML = `<span style="color:#64748b;">[${time}]</span> <span style="color:${color};">${msg}</span>`;
+        const tsSpan = document.createElement('span');
+        tsSpan.style.color = '#64748b';
+        tsSpan.textContent = `[${time}] `;
+        const msgSpan = document.createElement('span');
+        msgSpan.style.color = color;
+        msgSpan.textContent = msg;
+        line.appendChild(tsSpan);
+        line.appendChild(msgSpan);
         consoleEl.appendChild(line);
+        while (consoleEl.children.length > 80) {
+          consoleEl.removeChild(consoleEl.firstChild);
+        }
         consoleEl.scrollTop = consoleEl.scrollHeight;
       }
 
@@ -534,23 +547,27 @@ HTTP/2 200 OK
           const idleWorker = simWorkers.find(w => !w.busy);
           if (idleWorker) {
             const task = simQueue.shift();
+            const currentRun = simRunId;
             idleWorker.busy = true;
             idleWorker.currentTask = task.id;
             logMsg(`[DISPATCH] Task #${task.id} (${task.priority}) dispatched to ${idleWorker.id}`, '#38bdf8');
             updateWorkersUI();
 
-            setTimeout(() => {
+            const tid = setTimeout(() => {
+              if (currentRun !== simRunId) return;
               idleWorker.busy = false;
               idleWorker.currentTask = null;
               logMsg(`[COMPLETE] Task #${task.id} completed successfully in 38ms`, '#34d399');
               updateWorkersUI();
             }, 1800);
+            simTaskTimeouts.push(tid);
           }
         }
 
         // Auto-scale check: if queue >= 3 and workers < 6, spawn dynamic worker
         if (simQueue.length >= 3 && simWorkers.length < 6) {
-          const newId = `worker-auto-0${simWorkers.length - 2}`;
+          autoWorkerSeq++;
+          const newId = `worker-auto-${String(autoWorkerSeq).padStart(2, '0')}`;
           simWorkers.push({ id: newId, busy: false, currentTask: null });
           logMsg(`[AUTOSCALE] Queue pressure high (>=3) -> Elastic worker spawned: ${newId}`, '#a855f7');
           updateWorkersUI();
@@ -565,7 +582,17 @@ HTTP/2 200 OK
         }
       }
 
+      function stopDemoSimulation() {
+        simRunId++;
+        if (simTimer) clearInterval(simTimer);
+        simTimer = null;
+        simTaskTimeouts.forEach(t => clearTimeout(t));
+        simTaskTimeouts = [];
+      }
+
       function initDemoSimulation() {
+        stopDemoSimulation();
+        autoWorkerSeq = 0;
         simTerm = 1;
         simLeader = 'coordinator-primary';
         simWorkers = [
@@ -590,13 +617,7 @@ HTTP/2 200 OK
         }
 
         updateWorkersUI();
-        if (simTimer) clearInterval(simTimer);
         simTimer = setInterval(tickSimulation, 600);
-      }
-
-      function stopDemoSimulation() {
-        if (simTimer) clearInterval(simTimer);
-        simTimer = null;
       }
 
       // Button handlers
