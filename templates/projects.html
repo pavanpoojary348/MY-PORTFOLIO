@@ -210,22 +210,22 @@
         </div>
         <div class="project-tech-badge"><i class="fas fa-robot" aria-hidden="true"></i></div>
         <h3>Email Spam Detection Engine</h3>
-        <p>End-to-end NLP text classification pipeline trained on <strong>5,500+ real-world messages</strong>, achieving <strong>98.4% precision</strong> and <strong>97.8% accuracy</strong> using Multinomial Naive Bayes. Optimized TF-IDF n-gram feature extraction to classify incoming payloads with <strong>sub-10ms response latency</strong>, eliminating false positives.</p>
+        <p>End-to-end NLP text classification pipeline trained on <strong>5,728 real-world emails</strong> (<code>emails.csv</code>, 80/20 stratified split) using <strong>5,000 TF-IDF n-gram features</strong>. Achieves <strong>98.52% accuracy</strong> (<strong>97.07% precision</strong>) with Multinomial Naive Bayes and <strong>98.17% accuracy</strong> (<strong>98.10% precision</strong>) with Logistic Regression — running live on-device in <strong>&lt;2ms</strong>.</p>
         <div class="project-tags">
           <span class="tag">Python</span>
           <span class="tag purple">Scikit-learn</span>
           <span class="tag purple">NLP</span>
-          <span class="tag purple">TF-IDF</span>
-          <span class="tag pink">Naive Bayes (98.4% Prec)</span>
+          <span class="tag purple">TF-IDF (5K n-grams)</span>
+          <span class="tag pink">NB 98.52% Acc</span>
         </div>
         <button type="button" class="project-cli-toggle" data-cli-toggle="cli-spam" aria-expanded="false">
           <i class="fas fa-terminal" aria-hidden="true"></i> <span>Peek CLI Output</span>
         </button>
         <div class="project-cli-box" id="cli-spam">
-          <pre><span style="color:#38bdf8;">$ python spam_detector.py --evaluate --dataset=sms_spam.csv</span>
-[LOAD] Evaluated 5,572 messages with TF-IDF n-gram vectorizer
-[METRICS] Precision: 98.4% | Accuracy: 97.8% | Response: &lt;10ms
-[RESULT] 0 false-positive classifications on validation set</pre>
+          <pre><span style="color:#38bdf8;">$ python phase2_training.py --dataset=emails.csv</span>
+[LOAD] 5,728 emails (1,368 spam / 4,360 ham) | Split: 4,582 train / 1,146 test
+[NB]   Accuracy: 98.52% | Precision: 97.07% | Recall: 96.72% | F1: 96.89%
+[LR]   Accuracy: 98.17% | Precision: 98.10% | Recall: 94.16% | F1: 96.09%</pre>
         </div>
         <div class="project-links">
           <button type="button" class="btn btn-primary btn-sm" id="openSpamDemoBtn" aria-haspopup="dialog">
