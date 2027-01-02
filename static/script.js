@@ -519,6 +519,14 @@ if (copyEmailBtn) {
             <div class="cmd-item-left"><i class="fas fa-magic"></i> <span>Toggle Particles Animation</span></div>
             <span class="cmd-item-hint" id="cmdParticleStatus">Active</span>
           </div>
+          <a href="https://openquil.vercel.app/" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="openquil paraphraser grammar summarizer onnx transformers.js t5 writing tool live demo vercel pwa">
+            <div class="cmd-item-left"><i class="fas fa-feather-alt"></i> <span>OpenQuil (Live App)</span></div>
+            <span class="cmd-item-hint">Live Demo &rarr;</span>
+          </a>
+          <a href="https://github.com/pavanpoojary348/OpenQuil" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="openquil github repo t5 onnx transformers.js fastapi pytorch nlp">
+            <div class="cmd-item-left"><i class="fas fa-feather-alt"></i> <span>OpenQuil (Repo)</span></div>
+            <span class="cmd-item-hint">GitHub Repo &rarr;</span>
+          </a>
           <a href="https://distributed-task-orchestrator-five.vercel.app/" target="_blank" rel="noopener noreferrer" class="cmd-item" data-keywords="distributed task orchestrator live demo app vercel telemetry command center">
             <div class="cmd-item-left"><i class="fas fa-network-wired"></i> <span>Distributed Task Orchestrator (Live App)</span></div>
             <span class="cmd-item-hint">Live Demo &rarr;</span>

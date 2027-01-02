@@ -3,7 +3,7 @@
 
 {% block title %}Projects | Pavan Poojary{% endblock %}
 
-{% block meta_description %}Explore featured projects by Pavan Poojary: Distributed Task Orchestrator, ChainSentinel (IBM Z Datathon 2026), Machine Learning Spam Classifier, and Flask Web Apps.{% endblock %}
+{% block meta_description %}Explore featured projects by Pavan Poojary: OpenQuil, Distributed Task Orchestrator, ChainSentinel (IBM Z Datathon 2026), Morph-ViT, and Flask Web Apps.{% endblock %}
 
 {% block content %}
   <section id="projects" class="projects-section" style="padding-top: 140px;">
@@ -24,7 +24,42 @@
 
     <div class="projects-grid">
 
-      <!-- 1. Distributed Task Orchestrator -->
+      <!-- 1. OpenQuil -->
+      <div class="project-card fade-up" data-project-category="ai-ml web">
+        <div class="project-preview-bar">
+          <div class="preview-dots"><span></span><span></span><span></span></div>
+          <span class="preview-title">openquil.js // onnx-wasm</span>
+          <span class="preview-status"><span class="status-dot"></span> LIVE</span>
+        </div>
+        <div class="featured-badge"><i class="fas fa-feather-alt" aria-hidden="true"></i> Serverless In-Browser NLP &bull; Zero Third-Party APIs</div>
+        <div class="project-tech-badge"><i class="fas fa-feather-alt" aria-hidden="true"></i></div>
+        <h3>OpenQuil: Free, Private In-Browser Writing Tool</h3>
+        <p>Open-source QuillBot alternative running <strong>custom fine-tuned T5 models directly in the visitor&rsquo;s browser</strong> via <strong>Transformers.js &amp; quantized ONNX (QUInt8)</strong> at <strong>$0/month with 100% privacy</strong>. Offers 8 mode prefixes (Standard, Fluency, Formal, Academic, Simple, Creative, Expand, Shorten), a <strong>v7 Lite (92.9 MB) / v8 Full (264.2 MB)</strong> toggle, <strong>31,744 pure-human training pairs</strong>, entity/negation/number/discourse safety guards, <strong>9,484 offline WordNet synonyms</strong>, optional <strong>MiniLM context ranking</strong>, editable output, readability coaching, and installable offline PWA support.</p>
+        <div class="project-tags">
+          <span class="tag">React 19 &amp; Vite</span>
+          <span class="tag purple">Transformers.js</span>
+          <span class="tag purple">ONNX (QUInt8)</span>
+          <span class="tag purple">Flan-T5-Base</span>
+          <span class="tag">FastAPI &amp; PyTorch</span>
+          <span class="tag pink">PWA &bull; $0/mo</span>
+        </div>
+        <button type="button" class="project-cli-toggle" data-cli-toggle="cli-openquil" aria-expanded="false">
+          <i class="fas fa-terminal" aria-hidden="true"></i> <span>Peek Benchmark Output</span>
+        </button>
+        <div class="project-cli-box" id="cli-openquil">
+          <pre><span style="color:#38bdf8;">$ node experiments/test_onnx_modes.mjs</span>
+[v7 Lite] 92.9 MB QUInt8 ONNX | Load: 2.2s | Grammar: 217ms | 17/17 passed
+[v8 Full] 264.2 MB (from 990 MB PyTorch) | 31,744 human pairs | eval_loss: 1.202
+[OFFLINE] 9,484 WordNet synonyms | 14/14 JS tests | 51/51 PyTest | CI green</pre>
+        </div>
+        <div class="project-links">
+          <a href="https://openquil.vercel.app/" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo</a>
+          <a href="https://huggingface.co/powerkick/openquil-paraphraser-v8-onnx" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"><i class="fas fa-cube" aria-hidden="true"></i> Hugging Face</a>
+          <a href="https://github.com/pavanpoojary348/OpenQuil" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+        </div>
+      </div>
+
+      <!-- 2. Distributed Task Orchestrator -->
       <div class="project-card fade-up" data-project-category="distributed web data">
         <div class="project-preview-bar">
           <div class="preview-dots"><span></span><span></span><span></span></div>
