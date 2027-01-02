@@ -34,7 +34,7 @@
         <div class="featured-badge"><i class="fas fa-feather-alt" aria-hidden="true"></i> Serverless In-Browser NLP &bull; Zero Third-Party APIs</div>
         <div class="project-tech-badge"><i class="fas fa-feather-alt" aria-hidden="true"></i></div>
         <h3>OpenQuil: Free, Private In-Browser Writing Tool</h3>
-        <p>Open-source QuillBot alternative running <strong>custom fine-tuned T5 models directly in the visitor&rsquo;s browser</strong> via <strong>Transformers.js &amp; quantized ONNX (QUInt8)</strong> at <strong>$0/month with 100% privacy</strong>. Offers 8 mode prefixes (Standard, Fluency, Formal, Academic, Simple, Creative, Expand, Shorten), a <strong>v7 Lite (92.9 MB) / v8 Full (264.2 MB)</strong> toggle, <strong>31,744 pure-human training pairs</strong>, entity/negation/number/discourse safety guards, <strong>9,484 offline WordNet synonyms</strong>, optional <strong>MiniLM context ranking</strong>, editable output, readability coaching, and installable offline PWA support.</p>
+        <p>Open-source QuillBot alternative running <strong>custom fine-tuned T5 models directly in the visitor&rsquo;s browser</strong> via <strong>Transformers.js &amp; quantized ONNX (QUInt8)</strong> at <strong>$0/month with 100% privacy</strong>. Offers 8 mode prefixes (Standard, Fluency, Formal, Academic, Simple, Creative, Expand, Shorten), a <strong>v7 Lite (92.9 MB) / v9 Full (264.2 MB)</strong> toggle, <strong>43,448 strictly filtered pure-human training pairs</strong> (<strong>100% academic pass rate</strong>), entity/negation/number/discourse safety guards, <strong>9,484 offline WordNet synonyms</strong>, optional <strong>MiniLM context ranking</strong>, editable output, readability coaching, and installable offline PWA support.</p>
         <div class="project-tags">
           <span class="tag">React 19 &amp; Vite</span>
           <span class="tag purple">Transformers.js</span>
@@ -47,14 +47,14 @@
           <i class="fas fa-terminal" aria-hidden="true"></i> <span>Peek Benchmark Output</span>
         </button>
         <div class="project-cli-box" id="cli-openquil">
-          <pre><span style="color:#38bdf8;">$ node experiments/test_onnx_modes.mjs</span>
+          <pre><span style="color:#38bdf8;">$ python experiments/run_eval_v7.py --models models/paraphraser-v8 models/paraphraser-v9</span>
 [v7 Lite] 92.9 MB QUInt8 ONNX | Load: 2.2s | Grammar: 217ms | 17/17 passed
-[v8 Full] 264.2 MB (from 990 MB PyTorch) | 31,744 human pairs | eval_loss: 1.202
+[v9 Full] 264.2 MB (990 MB PyTorch) | 43,448 human pairs | Academic: 100% pass | Load: 2.9s
 [OFFLINE] 9,484 WordNet synonyms | 14/14 JS tests | 51/51 PyTest | CI green</pre>
         </div>
         <div class="project-links">
           <a href="https://openquil.vercel.app/" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo</a>
-          <a href="https://huggingface.co/powerkick/openquil-paraphraser-v8-onnx" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"><i class="fas fa-cube" aria-hidden="true"></i> Hugging Face</a>
+          <a href="https://huggingface.co/powerkick/openquil-paraphraser-v9-onnx" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"><i class="fas fa-cube" aria-hidden="true"></i> Hugging Face</a>
           <a href="https://github.com/pavanpoojary348/OpenQuil" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
         </div>
       </div>
